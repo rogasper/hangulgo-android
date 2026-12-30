@@ -22,6 +22,13 @@ val Paper200 = Color(0xFFECEEF2)
 
 // Semantic Pop Accents
 val PopViolet = Color(0xFF9B7BFF)
+val PopVioletLight = Color(0xFFB89EFF)
 val PopCoral = Color(0xFFFF6B4A)
 val PopSky = Color(0xFF38BDF8)
 val PopMint = Color(0xFF22C55E)
+
+// Supporting Slates
+val Slate500 = Color(0xFF64748B)
+val Slate400 = Color(0xFF94A3B8)
+val Slate300 = Color(0xFFCBD5E1)
+val Slate200 = Color(0xFFE2E8F0)
