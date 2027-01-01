@@ -56,4 +56,12 @@ class HangulEngineTest {
         assertEquals(Triple("ㅅ", "ㅗ", "ㅇ"), HangulEngine.decomposeSyllable('송'))
         assertEquals(Triple("ㅇ", "ㅏ", ""), HangulEngine.decomposeSyllable('아'))
     }
+
+    @Test
+    fun romanize_handlesSilentIeungAndBatchim() {
+        assertEquals("hok", HangulEngine.romanize("ㅎ", "ㅗ", "ㄱ"))
+        assertEquals("aek", HangulEngine.romanize("ㅇ", "ㅐ", "ㄱ"))
+        assertEquals("song", HangulEngine.romanize("ㅅ", "ㅗ", "ㅇ"))
+        assertEquals("ga", HangulEngine.romanize("ㄱ", "ㅏ", ""))
+    }
 }

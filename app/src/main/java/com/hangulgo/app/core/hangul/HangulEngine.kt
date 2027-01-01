@@ -1,7 +1,32 @@
 package com.hangulgo.app.core.hangul
 
+enum class VowelLayoutType {
+    RIGHT,
+    BOTTOM
+}
+
+data class InitialConsonantOption(
+    val glyph: String,
+    val rom: String,
+    val hint: String
+)
+
+data class VowelOption(
+    val glyph: String,
+    val rom: String,
+    val orient: String,
+    val layoutType: VowelLayoutType
+)
+
+data class BatchimOption(
+    val glyph: String,
+    val label: String,
+    val rom: String,
+    val sound: String
+)
+
 /**
- * Pure Unicode Hangul syllable composition and decomposition engine.
+ * Pure Unicode Hangul syllable composition, decomposition, and curriculum tables.
  * Formula: 0xAC00 + (ci * 21 + vi) * 28 + bi
  */
 object HangulEngine {
@@ -19,6 +44,40 @@ object HangulEngine {
         "", "ㄱ", "ㄲ", "ㄳ", "ㄴ", "ㄵ", "ㄶ", "ㄷ", "ㄹ", "ㄺ",
         "ㄻ", "ㄼ", "ㄽ", "ㄾ", "ㄿ", "ㅀ", "ㅁ", "ㅂ", "ㅄ", "ㅅ",
         "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"
+    )
+
+    val initialConsonants: List<InitialConsonantOption> = listOf(
+        InitialConsonantOption("ㄱ", "g/k", "g/k"),
+        InitialConsonantOption("ㄴ", "n", "n"),
+        InitialConsonantOption("ㄷ", "d/t", "d/t"),
+        InitialConsonantOption("ㄹ", "r/l", "r/l"),
+        InitialConsonantOption("ㅁ", "m", "m"),
+        InitialConsonantOption("ㅂ", "b/p", "b/p"),
+        InitialConsonantOption("ㅅ", "s", "s"),
+        InitialConsonantOption("ㅇ", "(bisu)", "bisu"),
+        InitialConsonantOption("ㅈ", "j", "j"),
+        InitialConsonantOption("ㅎ", "h", "h")
+    )
+
+    val vowels: List<VowelOption> = listOf(
+        VowelOption("ㅏ", "a", "Kanan (Vertikal)", VowelLayoutType.RIGHT),
+        VowelOption("ㅓ", "eo", "Kanan (Vertikal)", VowelLayoutType.RIGHT),
+        VowelOption("ㅗ", "o", "Bawah (Horizontal)", VowelLayoutType.BOTTOM),
+        VowelOption("ㅜ", "u", "Bawah (Horizontal)", VowelLayoutType.BOTTOM),
+        VowelOption("ㅡ", "eu", "Bawah (Horizontal)", VowelLayoutType.BOTTOM),
+        VowelOption("ㅣ", "i", "Kanan (Vertikal)", VowelLayoutType.RIGHT),
+        VowelOption("ㅐ", "ae", "Kanan (Vertikal)", VowelLayoutType.RIGHT)
+    )
+
+    val batchims: List<BatchimOption> = listOf(
+        BatchimOption("", "Kosong", "", "Suku terbuka (C+V)"),
+        BatchimOption("ㄱ", "ㄱ", "k", "Bunyi -k tertahan"),
+        BatchimOption("ㄴ", "ㄴ", "n", "Bunyi -n"),
+        BatchimOption("ㄹ", "ㄹ", "l", "Bunyi -l (lidah naik)"),
+        BatchimOption("ㅁ", "ㅁ", "m", "Bunyi -m"),
+        BatchimOption("ㅂ", "ㅂ", "p", "Bunyi -p tertahan"),
+        BatchimOption("ㅅ", "ㅅ", "t", "Bunyi -t tertahan"),
+        BatchimOption("ㅇ", "ㅇ", "ng", "Bunyi -ng sengau")
     )
 
     private const val HANGUL_BASE = 0xAC00
@@ -72,5 +131,19 @@ object HangulEngine {
         val vi = (offset % (21 * 28)) / 28
         val bi = offset % 28
         return Triple(CHO[ci], JUNG[vi], JONG[bi])
+    }
+
+    fun romanize(initial: String, vowel: String, batchim: String = ""): String {
+        val lead = if (initial == "ㅇ") {
+            ""
+        } else {
+            initialConsonants.firstOrNull { it.glyph == initial }
+                ?.rom
+                ?.substringBefore("/")
+                .orEmpty()
+        }
+        val mid = vowels.firstOrNull { it.glyph == vowel }?.rom.orEmpty()
+        val tail = batchims.firstOrNull { it.glyph == batchim }?.rom.orEmpty()
+        return "$lead$mid$tail"
     }
 }
