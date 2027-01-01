@@ -1,11 +1,15 @@
 package com.hangulgo.app.ui.viewmodel
 
 import android.app.Application
+import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.hangulgo.app.core.fsrs.FSRS6Scheduler
 import com.hangulgo.app.core.fsrs.FSRSQueueItem
 import com.hangulgo.app.core.tts.KoreanTTSService
+import com.hangulgo.app.core.widget.HangulGoWidgetSnapshot
+import com.hangulgo.app.core.widget.WidgetDeepLink
+import com.hangulgo.app.core.widget.WidgetSnapshotStore
 import com.hangulgo.app.data.local.DailyTaskEntity
 import com.hangulgo.app.data.local.HangulGoDatabase
 import com.hangulgo.app.data.local.MasteryMetricEntity
@@ -13,6 +17,7 @@ import com.hangulgo.app.data.local.UserProfileEntity
 import com.hangulgo.app.data.local.VocabCardEntity
 import com.hangulgo.app.data.seed.SeedPayload
 import com.hangulgo.app.data.seed.SeedRepository
+import com.hangulgo.app.widget.HangulGoWidget
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -114,11 +119,17 @@ class HangulGoViewModel(application: Application) : AndroidViewModel(application
         }
 
         viewModelScope.launch {
-            db.vocabCardDao().observeAll().collect { list -> _uiState.update { it.copy(cards = list) } }
+            db.vocabCardDao().observeAll().collect { list ->
+                _uiState.update { it.copy(cards = list) }
+                syncWidgetSnapshot()
+            }
         }
 
         viewModelScope.launch {
-            db.masteryMetricDao().observeAll().collect { list -> _uiState.update { it.copy(metrics = list) } }
+            db.masteryMetricDao().observeAll().collect { list ->
+                _uiState.update { it.copy(metrics = list) }
+                syncWidgetSnapshot()
+            }
         }
 
         viewModelScope.launch {
@@ -129,6 +140,7 @@ class HangulGoViewModel(application: Application) : AndroidViewModel(application
             db.userProfileDao().observeProfile().collect { profile ->
                 if (profile != null) {
                     _uiState.update { it.copy(profile = profile) }
+                    syncWidgetSnapshot()
                 }
             }
         }
@@ -173,6 +185,41 @@ class HangulGoViewModel(application: Application) : AndroidViewModel(application
 
     fun closeFsrsReview() {
         _uiState.update { it.copy(fsrsReviewOpen = false) }
+    }
+
+    fun handleDeepLink(uriString: String?) {
+        when (val link = WidgetDeepLink.parse(uriString)) {
+            WidgetDeepLink.FsrsReview -> openFsrsReview()
+            is WidgetDeepLink.Study -> openStudy(link.mode)
+            null -> Unit
+        }
+    }
+
+    private fun syncWidgetSnapshot() {
+        val state = _uiState.value
+        if (state.cards.isEmpty()) return
+        val due = state.dueCards(scheduler)
+        val featured = due.firstOrNull() ?: state.cards.firstOrNull()
+        val fallback = WidgetSnapshotStore.fallbackSnapshot()
+        val snapshot = HangulGoWidgetSnapshot(
+            hangul = featured?.hangul ?: fallback.hangul,
+            spokenHangul = featured?.spokenHangul ?: fallback.spokenHangul,
+            romanization = featured?.romanization ?: fallback.romanization,
+            meaningId = featured?.meaningId ?: fallback.meaningId,
+            batchimBreakdown = featured?.batchimBreakdown ?: fallback.batchimBreakdown,
+            tagKey = featured?.tagKey ?: fallback.tagKey,
+            dueCount = due.size,
+            streakDays = state.profile.streakDays,
+            averageMasteryPct = state.averageMasteryPct,
+            noRomanizationActive = state.noRomanizationActive,
+            freezeNewCards = state.profile.freezeNewCards,
+            updatedAtEpochSec = System.currentTimeMillis() / 1000L
+        )
+        val appContext = getApplication<Application>()
+        WidgetSnapshotStore.save(appContext, snapshot)
+        viewModelScope.launch {
+            runCatching { HangulGoWidget().updateAll(appContext) }
+        }
     }
 
     fun setActiveDomainTag(tag: String) {
