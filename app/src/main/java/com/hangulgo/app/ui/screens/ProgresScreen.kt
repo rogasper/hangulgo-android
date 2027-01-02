@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import com.hangulgo.app.core.notification.FsrsReminderScheduler
 import com.hangulgo.app.data.local.MasteryMetricEntity
 import com.hangulgo.app.data.local.UserProfileEntity
+import com.hangulgo.app.data.local.VocabCardEntity
 import com.hangulgo.app.ui.components.MascotSpecChip
 import com.hangulgo.app.ui.theme.NeoShadowSize
 import com.hangulgo.app.ui.theme.Onyx800
@@ -69,12 +70,6 @@ private data class RoadmapPhase(
     val active: Boolean
 )
 
-private val roadmapPhases = listOf(
-    RoadmapPhase("Minggu 1–4", "Hangul, Batchim & HVPT Intensif", "85%", true),
-    RoadmapPhase("Bulan 2–3", "Blocked Domain Decks & Spec Fading", "35%", false),
-    RoadmapPhase("Bulan 4–6", "Raw Spec 98% Coverage & Meeting", "10%", false)
-)
-
 private val reminderTimePresets = listOf(
     8 to 0,
     12 to 30,
@@ -85,6 +80,7 @@ private val reminderTimePresets = listOf(
 @Composable
 fun ProgresScreen(
     profile: UserProfileEntity,
+    cards: List<VocabCardEntity>,
     metrics: List<MasteryMetricEntity>,
     averageMasteryPct: Int,
     masteredWritingCount: Int,
@@ -99,6 +95,21 @@ fun ProgresScreen(
     var draftName by remember(profile.displayName) { mutableStateOf(profile.displayName) }
     var showResetDialog by remember { mutableStateOf(false) }
     var permissionDeniedNote by remember { mutableStateOf(false) }
+
+    val roadmapPhases = remember(averageMasteryPct, masteredWritingCount, cards) {
+        val writingPct = ((masteredWritingCount * 100) / 40).coerceIn(0, 100)
+        val phase1Pct = ((averageMasteryPct + writingPct) / 2).coerceIn(0, 100)
+        val reviewedCount = cards.count { it.reps > 0 }
+        val phase2Pct = if (cards.isEmpty()) 0 else ((reviewedCount * 100) / cards.size).coerceIn(0, 100)
+        val stableCount = cards.count { it.stateRaw == "REVIEW" && it.stability >= 7.0 }
+        val phase3Pct = if (cards.isEmpty()) 0 else ((stableCount * 100) / cards.size).coerceIn(0, 100)
+
+        listOf(
+            RoadmapPhase("Minggu 1–4", "Hangul, Batchim & HVPT Intensif", "$phase1Pct%", phase1Pct < 80),
+            RoadmapPhase("Bulan 2–3", "Blocked Domain Decks & Spec Fading", "$phase2Pct%", phase1Pct >= 80 && phase2Pct < 80),
+            RoadmapPhase("Bulan 4–6", "Raw Spec 98% Coverage & Meeting", "$phase3Pct%", phase1Pct >= 80 && phase2Pct >= 80)
+        )
+    }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -419,7 +430,7 @@ fun ProgresScreen(
                             Column(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .background(calmHeatmapColor(metric.accuracyPct), RoundedCornerShape(14.dp))
+                                    .background(calmHeatmapColor(metric.accuracyPct, metric.attempts), RoundedCornerShape(14.dp))
                                     .border(1.dp, Slate200, RoundedCornerShape(14.dp))
                                     .clickable { onSpeak(metric.glyph) }
                                     .padding(vertical = 10.dp),
@@ -624,7 +635,8 @@ private fun StatColumn(
     }
 }
 
-private fun calmHeatmapColor(pct: Int): Color {
+private fun calmHeatmapColor(pct: Int, attempts: Int): Color {
+    if (attempts == 0) return Paper100
     return when {
         pct >= 85 -> Volt500.copy(alpha = 0.32f)
         pct >= 75 -> Paper100

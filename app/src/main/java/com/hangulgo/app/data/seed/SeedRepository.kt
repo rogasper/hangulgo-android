@@ -35,13 +35,14 @@ fun VocabCardSeed.toEntity(sortOrder: Int): VocabCardEntity {
     )
 }
 
-fun HeatmapItemSeed.toEntity(sortOrder: Int, attempts: Int = 20): MasteryMetricEntity {
+fun HeatmapItemSeed.toEntity(sortOrder: Int, attempts: Int = 0): MasteryMetricEntity {
+    val resolvedAttempts = if (initialAccuracyPct > 0 && attempts == 0) 20 else attempts
     return MasteryMetricEntity(
         glyph = glyph,
         category = category,
         accuracyPct = initialAccuracyPct,
-        attempts = attempts,
-        correctCount = (attempts.toDouble() * initialAccuracyPct.toDouble() / 100.0).roundToInt(),
+        attempts = resolvedAttempts,
+        correctCount = (resolvedAttempts.toDouble() * initialAccuracyPct.toDouble() / 100.0).roundToInt(),
         sortOrder = sortOrder
     )
 }

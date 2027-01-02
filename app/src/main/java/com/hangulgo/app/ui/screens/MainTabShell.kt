@@ -148,6 +148,7 @@ fun MainTabShell(
 
                     AppTab.PROGRES -> ProgresScreen(
                         profile = uiState.profile,
+                        cards = uiState.cards,
                         metrics = uiState.metrics,
                         averageMasteryPct = uiState.averageMasteryPct,
                         masteredWritingCount = uiState.masteredWritingCount,

@@ -63,7 +63,7 @@ data class MasteryMetricEntity(
     @PrimaryKey val glyph: String,
     val category: String,
     val accuracyPct: Int,
-    val attempts: Int = 20,
+    val attempts: Int = 0,
     val correctCount: Int = 0,
     val sortOrder: Int
 )
@@ -90,8 +90,8 @@ data class WritingProgressEntity(
 data class UserProfileEntity(
     @PrimaryKey val profileKey: String = "default",
     val displayName: String = "Learner",
-    val xp: Int = 480,
-    val streakDays: Int = 14,
+    val xp: Int = 0,
+    val streakDays: Int = 0,
     val lastStudyTimestamp: Long = 0L,
     val freezeNewCards: Boolean = false,
     val manualNoRomanizationOverride: Boolean? = null,

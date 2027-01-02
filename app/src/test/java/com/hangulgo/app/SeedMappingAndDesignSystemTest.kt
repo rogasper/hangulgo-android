@@ -33,10 +33,13 @@ class SeedMappingAndDesignSystemTest {
         assertEquals(3, taskEntities.size)
 
         val avgMastery = metricEntities.map { it.accuracyPct }.average().roundToInt()
-        assertEquals(85, avgMastery)
+        assertEquals(0, avgMastery)
 
         val defaultProfile = UserProfileEntity()
-        assertTrue(defaultProfile.isNoRomanizationActive(avgMastery))
+        assertEquals(0, defaultProfile.xp)
+        assertEquals(0, defaultProfile.streakDays)
+        assertFalse(defaultProfile.isNoRomanizationActive(avgMastery))
+        assertTrue(defaultProfile.isNoRomanizationActive(85))
         assertFalse(defaultProfile.isNoRomanizationActive(84))
         assertFalse(defaultProfile.copy(manualNoRomanizationOverride = false).isNoRomanizationActive(90))
         assertTrue(defaultProfile.copy(manualNoRomanizationOverride = true).isNoRomanizationActive(40))
