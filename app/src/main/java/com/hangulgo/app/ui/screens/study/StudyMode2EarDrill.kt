@@ -79,37 +79,34 @@ fun StudyMode2EarDrill(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .neoStickerCard(fill = Paper50, cornerRadius = 24.dp)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .neoStickerCard(fill = Paper50, cornerRadius = 22.dp, shadow = NeoShadowSize.SMALL)
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .background(PopViolet, CircleShape)
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
-            ) {
-                Text(
-                    text = drill.category,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Paper50
-                )
-            }
             Text(
-                text = "Drill ${(drillIdx % drills.size) + 1}/${drills.size}",
+                text = drill.category,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = PopViolet,
+                modifier = Modifier
+                    .background(PopViolet.copy(alpha = 0.12f), CircleShape)
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            )
+            Text(
+                text = "${(drillIdx % drills.size) + 1} / ${drills.size}",
                 fontSize = 12.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.SemiBold,
                 fontFamily = FontFamily.Monospace,
-                color = Onyx800
+                color = Slate500
             )
         }
 
-        // Multi-speaker HVPT Switcher
+        // Voice Profile Switcher
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -120,43 +117,40 @@ fun StudyMode2EarDrill(
                 val active = idx == (hvptProfileIdx % profiles.size.coerceAtLeast(1))
                 Box(
                     modifier = Modifier
-                        .background(if (active) Volt500 else Paper100, CircleShape)
-                        .border(1.5.dp, Onyx800, CircleShape)
+                        .background(if (active) Onyx800 else Paper100, CircleShape)
+                        .border(1.dp, if (active) Onyx800 else Slate200, CircleShape)
                         .clickable { hvptProfileIdx = idx }
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Text(
                         text = profile.shortLabel,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = if (active) Onyx800 else Slate500
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (active) Paper50 else Slate500
                     )
                 }
             }
         }
 
-        // Dark Audio Stage
+        // Clean Dark Audio Stage
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Onyx800, RoundedCornerShape(18.dp))
-                .padding(16.dp),
+                .background(Onyx800, RoundedCornerShape(20.dp))
+                .padding(18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(
-                modifier = Modifier
-                    .background(Paper50.copy(alpha = 0.1f), CircleShape)
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 AnimatedWaveformIcon(isAnimating = isSpeaking, size = 15.dp, color = Volt400)
                 Text(
-                    text = "HVPT MULTI-VOICE · ${activeProfile.label}",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Volt400,
+                    text = activeProfile.label,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Slate300,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -174,7 +168,7 @@ fun StudyMode2EarDrill(
                                 hvptProfileIdx
                             )
                         }
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                        .padding(horizontal = 18.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -182,7 +176,7 @@ fun StudyMode2EarDrill(
                     Text(
                         text = "Putar Audio",
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         color = Onyx800
                     )
                 }
@@ -198,15 +192,15 @@ fun StudyMode2EarDrill(
                                 hvptProfileIdx
                             )
                         }
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                        .padding(horizontal = 14.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    HangulGoIcon(kind = HangulGoIconKind.TURTLE, size = 14.dp, tint = Volt400)
+                    HangulGoIcon(kind = HangulGoIconKind.TURTLE, size = 14.dp, tint = Slate300)
                     Text(
                         text = "0.65x",
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.SemiBold,
                         color = Paper50
                     )
                 }
@@ -215,8 +209,8 @@ fun StudyMode2EarDrill(
             Text(
                 text = drill.prompt,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Slate200,
+                fontWeight = FontWeight.Normal,
+                color = Slate300,
                 textAlign = TextAlign.Center
             )
         }
@@ -255,19 +249,19 @@ fun StudyMode2EarDrill(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Onyx800, RoundedCornerShape(18.dp))
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "PENJELASAN FONETIK EKSPLISIT (g = 0.94)",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    text = "Penjelasan Fonetik",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = Volt400
                 )
                 Text(
                     text = drill.options[picked].articulation,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.Normal,
                     color = Slate200,
                     lineHeight = 18.sp
                 )
@@ -279,14 +273,14 @@ fun StudyMode2EarDrill(
                             drillIdx = (drillIdx + 1) % drills.size
                             pickedOptionIdx = null
                         }
-                        .padding(vertical = 10.dp),
+                        .padding(vertical = 11.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = "Lanjut Soal",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
                         color = Onyx800
                     )
                     Spacer(modifier = Modifier.padding(start = 6.dp))
@@ -309,32 +303,29 @@ private fun MinimalPairOptionCard(
     val fillColor = when {
         !answered -> Paper100
         option.correct -> Volt500
-        isPicked -> PopCoral
-        else -> Paper100.copy(alpha = 0.55f)
+        isPicked -> PopCoral.copy(alpha = 0.14f)
+        else -> Paper100.copy(alpha = 0.5f)
     }
     val borderColor = when {
-        !answered -> Onyx800
-        option.correct || isPicked -> Onyx800
-        else -> Slate300
+        !answered -> Slate200
+        option.correct -> Volt500
+        isPicked -> PopCoral
+        else -> Slate200
     }
     val foregroundColor = when {
         !answered -> Onyx800
         option.correct -> Onyx800
-        isPicked -> Paper50
+        isPicked -> PopCoral
         else -> Slate400
     }
 
     Column(
         modifier = modifier
-            .heightIn(min = 118.dp)
-            .neoStickerCard(
-                fill = fillColor,
-                borderColor = borderColor,
-                cornerRadius = 18.dp,
-                shadow = NeoShadowSize.SMALL
-            )
+            .heightIn(min = 120.dp)
+            .background(fillColor, RoundedCornerShape(18.dp))
+            .border(1.dp, borderColor, RoundedCornerShape(18.dp))
             .clickable(enabled = !answered, onClick = onClick)
-            .padding(12.dp),
+            .padding(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
@@ -345,29 +336,29 @@ private fun MinimalPairOptionCard(
             if (answered && option.correct) {
                 Box(
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(22.dp)
                         .background(Onyx800, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    HangulGoIcon(kind = HangulGoIconKind.CHECK, size = 12.dp, tint = Volt400)
+                    HangulGoIcon(kind = HangulGoIconKind.CHECK, size = 11.dp, tint = Volt400)
                 }
             } else if (answered && isPicked) {
                 Box(
                     modifier = Modifier
-                        .size(24.dp)
-                        .background(Onyx800, CircleShape),
+                        .size(22.dp)
+                        .background(PopCoral, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    HangulGoIcon(kind = HangulGoIconKind.CLOSE, size = 12.dp, tint = Paper50)
+                    HangulGoIcon(kind = HangulGoIconKind.CLOSE, size = 11.dp, tint = Paper50)
                 }
             } else {
-                Spacer(modifier = Modifier.size(24.dp))
+                Spacer(modifier = Modifier.size(22.dp))
             }
         }
 
         Text(
             text = option.hangul,
-            fontSize = 28.sp,
+            fontSize = 30.sp,
             fontWeight = FontWeight.Black,
             color = foregroundColor
         )
@@ -377,10 +368,10 @@ private fun MinimalPairOptionCard(
             noRomanizationActive = if (answered) false else noRomanizationActive,
             style = TextStyle(
                 fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Medium,
                 fontSize = 10.sp
             ),
-            color = foregroundColor.copy(alpha = 0.85f),
+            color = foregroundColor.copy(alpha = 0.8f),
             showUnderlineWhenActive = false
         )
     }

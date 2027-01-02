@@ -2,31 +2,52 @@ package com.hangulgo.app.core.hangul
 
 enum class VowelLayoutType {
     RIGHT,
-    BOTTOM
+    BOTTOM,
+    COMPOUND
+}
+
+enum class ConsonantGroup {
+    BASIC,
+    DOUBLE
+}
+
+enum class VowelGroup {
+    BASIC,
+    COMPOUND
+}
+
+enum class BatchimGroup {
+    COMMON,
+    OTHER_SINGLE,
+    DOUBLE
 }
 
 data class InitialConsonantOption(
     val glyph: String,
     val rom: String,
-    val hint: String
+    val hint: String,
+    val group: ConsonantGroup = ConsonantGroup.BASIC
 )
 
 data class VowelOption(
     val glyph: String,
     val rom: String,
     val orient: String,
-    val layoutType: VowelLayoutType
+    val layoutType: VowelLayoutType,
+    val group: VowelGroup = VowelGroup.BASIC
 )
 
 data class BatchimOption(
     val glyph: String,
     val label: String,
     val rom: String,
-    val sound: String
+    val sound: String,
+    val group: BatchimGroup = BatchimGroup.COMMON
 )
 
 /**
- * Pure Unicode Hangul syllable composition, decomposition, and curriculum tables.
+ * Pure Unicode Hangul syllable composition, decomposition, and complete modern Hangul tables
+ * (19 initial consonants, 21 vowels, 27 batchims = 11,172 modern Hangul syllables).
  * Formula: 0xAC00 + (ci * 21 + vi) * 28 + bi
  */
 object HangulEngine {
@@ -46,38 +67,87 @@ object HangulEngine {
         "ㅆ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"
     )
 
+    // Complete 19 initial consonants (14 basic + 5 tense/double)
     val initialConsonants: List<InitialConsonantOption> = listOf(
-        InitialConsonantOption("ㄱ", "g/k", "g/k"),
-        InitialConsonantOption("ㄴ", "n", "n"),
-        InitialConsonantOption("ㄷ", "d/t", "d/t"),
-        InitialConsonantOption("ㄹ", "r/l", "r/l"),
-        InitialConsonantOption("ㅁ", "m", "m"),
-        InitialConsonantOption("ㅂ", "b/p", "b/p"),
-        InitialConsonantOption("ㅅ", "s", "s"),
-        InitialConsonantOption("ㅇ", "(bisu)", "bisu"),
-        InitialConsonantOption("ㅈ", "j", "j"),
-        InitialConsonantOption("ㅎ", "h", "h")
+        InitialConsonantOption("ㄱ", "g/k", "g/k", ConsonantGroup.BASIC),
+        InitialConsonantOption("ㄴ", "n", "n", ConsonantGroup.BASIC),
+        InitialConsonantOption("ㄷ", "d/t", "d/t", ConsonantGroup.BASIC),
+        InitialConsonantOption("ㄹ", "r/l", "r/l", ConsonantGroup.BASIC),
+        InitialConsonantOption("ㅁ", "m", "m", ConsonantGroup.BASIC),
+        InitialConsonantOption("ㅂ", "b/p", "b/p", ConsonantGroup.BASIC),
+        InitialConsonantOption("ㅅ", "s", "s", ConsonantGroup.BASIC),
+        InitialConsonantOption("ㅇ", "(bisu)", "bisu", ConsonantGroup.BASIC),
+        InitialConsonantOption("ㅈ", "j", "j", ConsonantGroup.BASIC),
+        InitialConsonantOption("ㅊ", "ch", "ch", ConsonantGroup.BASIC),
+        InitialConsonantOption("ㅋ", "k", "k'", ConsonantGroup.BASIC),
+        InitialConsonantOption("ㅌ", "t", "t'", ConsonantGroup.BASIC),
+        InitialConsonantOption("ㅍ", "p", "p'", ConsonantGroup.BASIC),
+        InitialConsonantOption("ㅎ", "h", "h", ConsonantGroup.BASIC),
+        InitialConsonantOption("ㄲ", "kk", "kk", ConsonantGroup.DOUBLE),
+        InitialConsonantOption("ㄸ", "tt", "tt", ConsonantGroup.DOUBLE),
+        InitialConsonantOption("ㅃ", "pp", "pp", ConsonantGroup.DOUBLE),
+        InitialConsonantOption("ㅆ", "ss", "ss", ConsonantGroup.DOUBLE),
+        InitialConsonantOption("ㅉ", "jj", "jj", ConsonantGroup.DOUBLE)
     )
 
+    // Complete 21 vowels (10 basic + 11 compound/diphthongs)
     val vowels: List<VowelOption> = listOf(
-        VowelOption("ㅏ", "a", "Kanan (Vertikal)", VowelLayoutType.RIGHT),
-        VowelOption("ㅓ", "eo", "Kanan (Vertikal)", VowelLayoutType.RIGHT),
-        VowelOption("ㅗ", "o", "Bawah (Horizontal)", VowelLayoutType.BOTTOM),
-        VowelOption("ㅜ", "u", "Bawah (Horizontal)", VowelLayoutType.BOTTOM),
-        VowelOption("ㅡ", "eu", "Bawah (Horizontal)", VowelLayoutType.BOTTOM),
-        VowelOption("ㅣ", "i", "Kanan (Vertikal)", VowelLayoutType.RIGHT),
-        VowelOption("ㅐ", "ae", "Kanan (Vertikal)", VowelLayoutType.RIGHT)
+        VowelOption("ㅏ", "a", "Kanan (Vertikal)", VowelLayoutType.RIGHT, VowelGroup.BASIC),
+        VowelOption("ㅑ", "ya", "Kanan (Vertikal)", VowelLayoutType.RIGHT, VowelGroup.BASIC),
+        VowelOption("ㅓ", "eo", "Kanan (Vertikal)", VowelLayoutType.RIGHT, VowelGroup.BASIC),
+        VowelOption("ㅕ", "yeo", "Kanan (Vertikal)", VowelLayoutType.RIGHT, VowelGroup.BASIC),
+        VowelOption("ㅗ", "o", "Bawah (Horizontal)", VowelLayoutType.BOTTOM, VowelGroup.BASIC),
+        VowelOption("ㅛ", "yo", "Bawah (Horizontal)", VowelLayoutType.BOTTOM, VowelGroup.BASIC),
+        VowelOption("ㅜ", "u", "Bawah (Horizontal)", VowelLayoutType.BOTTOM, VowelGroup.BASIC),
+        VowelOption("ㅠ", "yu", "Bawah (Horizontal)", VowelLayoutType.BOTTOM, VowelGroup.BASIC),
+        VowelOption("ㅡ", "eu", "Bawah (Horizontal)", VowelLayoutType.BOTTOM, VowelGroup.BASIC),
+        VowelOption("ㅣ", "i", "Kanan (Vertikal)", VowelLayoutType.RIGHT, VowelGroup.BASIC),
+        VowelOption("ㅐ", "ae", "Kanan (Gabungan)", VowelLayoutType.RIGHT, VowelGroup.COMPOUND),
+        VowelOption("ㅒ", "yae", "Kanan (Gabungan)", VowelLayoutType.RIGHT, VowelGroup.COMPOUND),
+        VowelOption("ㅔ", "e", "Kanan (Gabungan)", VowelLayoutType.RIGHT, VowelGroup.COMPOUND),
+        VowelOption("ㅖ", "ye", "Kanan (Gabungan)", VowelLayoutType.RIGHT, VowelGroup.COMPOUND),
+        VowelOption("ㅘ", "wa", "Bawah + Kanan", VowelLayoutType.COMPOUND, VowelGroup.COMPOUND),
+        VowelOption("ㅙ", "wae", "Bawah + Kanan", VowelLayoutType.COMPOUND, VowelGroup.COMPOUND),
+        VowelOption("ㅚ", "oe", "Bawah + Kanan", VowelLayoutType.COMPOUND, VowelGroup.COMPOUND),
+        VowelOption("ㅝ", "wo", "Bawah + Kanan", VowelLayoutType.COMPOUND, VowelGroup.COMPOUND),
+        VowelOption("ㅞ", "we", "Bawah + Kanan", VowelLayoutType.COMPOUND, VowelGroup.COMPOUND),
+        VowelOption("ㅟ", "wi", "Bawah + Kanan", VowelLayoutType.COMPOUND, VowelGroup.COMPOUND),
+        VowelOption("ㅢ", "ui", "Bawah + Kanan", VowelLayoutType.COMPOUND, VowelGroup.COMPOUND)
     )
 
+    // Complete 28 batchim slots (Empty + 27 modern final consonants)
     val batchims: List<BatchimOption> = listOf(
-        BatchimOption("", "Kosong", "", "Suku terbuka (C+V)"),
-        BatchimOption("ㄱ", "ㄱ", "k", "Bunyi -k tertahan"),
-        BatchimOption("ㄴ", "ㄴ", "n", "Bunyi -n"),
-        BatchimOption("ㄹ", "ㄹ", "l", "Bunyi -l (lidah naik)"),
-        BatchimOption("ㅁ", "ㅁ", "m", "Bunyi -m"),
-        BatchimOption("ㅂ", "ㅂ", "p", "Bunyi -p tertahan"),
-        BatchimOption("ㅅ", "ㅅ", "t", "Bunyi -t tertahan"),
-        BatchimOption("ㅇ", "ㅇ", "ng", "Bunyi -ng sengau")
+        // Common (Empty + 7 core closing sounds)
+        BatchimOption("", "Kosong", "", "Suku terbuka (C+V)", BatchimGroup.COMMON),
+        BatchimOption("ㄱ", "ㄱ", "k", "Bunyi penutup -k tertahan", BatchimGroup.COMMON),
+        BatchimOption("ㄴ", "ㄴ", "n", "Bunyi penutup -n", BatchimGroup.COMMON),
+        BatchimOption("ㄷ", "ㄷ", "t", "Bunyi penutup -t tertahan", BatchimGroup.COMMON),
+        BatchimOption("ㄹ", "ㄹ", "l", "Bunyi penutup -l (lidah naik)", BatchimGroup.COMMON),
+        BatchimOption("ㅁ", "ㅁ", "m", "Bunyi penutup -m", BatchimGroup.COMMON),
+        BatchimOption("ㅂ", "ㅂ", "p", "Bunyi penutup -p tertahan", BatchimGroup.COMMON),
+        BatchimOption("ㅇ", "ㅇ", "ng", "Bunyi penutup -ng sengau", BatchimGroup.COMMON),
+        // Other single & double-same batchims (9)
+        BatchimOption("ㅅ", "ㅅ", "t", "Penutup -t tertahan (seperti ㄷ)", BatchimGroup.OTHER_SINGLE),
+        BatchimOption("ㅈ", "ㅈ", "t", "Penutup -t tertahan (seperti ㄷ)", BatchimGroup.OTHER_SINGLE),
+        BatchimOption("ㅊ", "ㅊ", "t", "Penutup -t tertahan (seperti ㄷ)", BatchimGroup.OTHER_SINGLE),
+        BatchimOption("ㅋ", "ㅋ", "k", "Penutup -k tertahan (seperti ㄱ)", BatchimGroup.OTHER_SINGLE),
+        BatchimOption("ㅌ", "ㅌ", "t", "Penutup -t tertahan (seperti ㄷ)", BatchimGroup.OTHER_SINGLE),
+        BatchimOption("ㅍ", "ㅍ", "p", "Penutup -p tertahan (seperti ㅂ)", BatchimGroup.OTHER_SINGLE),
+        BatchimOption("ㅎ", "ㅎ", "t", "Penutup -t / aspirasi konsonan berikut", BatchimGroup.OTHER_SINGLE),
+        BatchimOption("ㄲ", "ㄲ", "k", "Penutup -k tertahan (seperti ㄱ)", BatchimGroup.OTHER_SINGLE),
+        BatchimOption("ㅆ", "ㅆ", "t", "Penutup -t tertahan (seperti ㄷ)", BatchimGroup.OTHER_SINGLE),
+        // 11 compound batchims / 겹받침
+        BatchimOption("ㄳ", "ㄳ", "k", "Rangkap: diucapkan -k (ㄱ)", BatchimGroup.DOUBLE),
+        BatchimOption("ㄵ", "ㄵ", "n", "Rangkap: diucapkan -n (ㄴ)", BatchimGroup.DOUBLE),
+        BatchimOption("ㄶ", "ㄶ", "n", "Rangkap: diucapkan -n (ㄴ)", BatchimGroup.DOUBLE),
+        BatchimOption("ㄺ", "ㄺ", "k", "Rangkap: umumnya diucapkan -k (ㄱ)", BatchimGroup.DOUBLE),
+        BatchimOption("ㄻ", "ㄻ", "m", "Rangkap: diucapkan -m (ㅁ)", BatchimGroup.DOUBLE),
+        BatchimOption("ㄼ", "ㄼ", "l", "Rangkap: umumnya diucapkan -l (ㄹ)", BatchimGroup.DOUBLE),
+        BatchimOption("ㄽ", "ㄽ", "l", "Rangkap: diucapkan -l (ㄹ)", BatchimGroup.DOUBLE),
+        BatchimOption("ㄾ", "ㄾ", "l", "Rangkap: diucapkan -l (ㄹ)", BatchimGroup.DOUBLE),
+        BatchimOption("ㄿ", "ㄿ", "p", "Rangkap: diucapkan -p (ㅂ)", BatchimGroup.DOUBLE),
+        BatchimOption("ㅀ", "ㅀ", "l", "Rangkap: diucapkan -l (ㄹ)", BatchimGroup.DOUBLE),
+        BatchimOption("ㅄ", "ㅄ", "p", "Rangkap: diucapkan -p (ㅂ)", BatchimGroup.DOUBLE)
     )
 
     private const val HANGUL_BASE = 0xAC00

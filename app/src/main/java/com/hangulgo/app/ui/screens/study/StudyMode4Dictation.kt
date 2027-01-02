@@ -40,13 +40,13 @@ import com.hangulgo.app.ui.theme.Paper200
 import com.hangulgo.app.ui.theme.Paper50
 import com.hangulgo.app.ui.theme.PopCoral
 import com.hangulgo.app.ui.theme.PopSky
+import com.hangulgo.app.ui.theme.Slate200
 import com.hangulgo.app.ui.theme.Slate300
 import com.hangulgo.app.ui.theme.Slate400
 import com.hangulgo.app.ui.theme.Slate500
 import com.hangulgo.app.ui.theme.Volt400
 import com.hangulgo.app.ui.theme.Volt500
 import com.hangulgo.app.ui.theme.neoStickerCard
-import com.hangulgo.app.ui.theme.neoStickerPill
 
 private enum class DictationCheckState {
     IDLE,
@@ -76,33 +76,30 @@ fun StudyMode4Dictation(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .neoStickerCard(fill = Paper50, cornerRadius = 24.dp)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .neoStickerCard(fill = Paper50, cornerRadius = 22.dp, shadow = NeoShadowSize.SMALL)
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .background(PopCoral, CircleShape)
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
-            ) {
-                Text(
-                    text = item.domainBlock,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Paper50
-                )
-            }
             Text(
-                text = "Kata ${(dictIdx % items.size) + 1}/${items.size}",
+                text = item.domainBlock,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = PopCoral,
+                modifier = Modifier
+                    .background(PopCoral.copy(alpha = 0.12f), CircleShape)
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            )
+            Text(
+                text = "${(dictIdx % items.size) + 1} / ${items.size}",
                 fontSize = 12.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.SemiBold,
                 fontFamily = FontFamily.Monospace,
-                color = Onyx800
+                color = Slate500
             )
         }
 
@@ -110,22 +107,16 @@ fun StudyMode4Dictation(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Onyx800, RoundedCornerShape(18.dp))
-                .padding(14.dp),
+                .background(Onyx800, RoundedCornerShape(20.dp))
+                .padding(18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "BLOCKED DOMAIN DICTATION · SUSUN HANGUL:",
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                color = Slate300
-            )
-            Text(
                 text = item.meaningId,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = Volt400,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = Paper50,
                 textAlign = TextAlign.Center
             )
 
@@ -134,7 +125,7 @@ fun StudyMode4Dictation(
                     modifier = Modifier
                         .background(Volt500, CircleShape)
                         .clickable { onSpeak(item.targetWord, 0.9f, 1.0f, 0) }
-                        .padding(horizontal = 16.dp, vertical = 9.dp),
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -142,7 +133,7 @@ fun StudyMode4Dictation(
                     Text(
                         text = "Dengar Audio",
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         color = Onyx800
                     )
                 }
@@ -151,15 +142,15 @@ fun StudyMode4Dictation(
                     modifier = Modifier
                         .background(Onyx700, CircleShape)
                         .clickable { showHint = !showHint }
-                        .padding(horizontal = 13.dp, vertical = 9.dp),
+                        .padding(horizontal = 13.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    HangulGoIcon(kind = HangulGoIconKind.LIGHTBULB, size = 14.dp, tint = Volt400)
+                    HangulGoIcon(kind = HangulGoIconKind.LIGHTBULB, size = 14.dp, tint = Slate300)
                     Text(
                         text = "Petunjuk",
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = Paper50
                     )
                 }
@@ -170,13 +161,13 @@ fun StudyMode4Dictation(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(Onyx900, RoundedCornerShape(10.dp))
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = item.hint,
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         fontFamily = FontFamily.Monospace,
                         color = PopSky
                     )
@@ -195,30 +186,31 @@ fun StudyMode4Dictation(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Slot Blok Suku Kata ($targetLength Blok)",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    text = "Susun $targetLength blok suku kata",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = Slate500
                 )
 
                 Row(
                     modifier = Modifier
-                        .background(Paper200, RoundedCornerShape(7.dp))
+                        .background(Paper100, CircleShape)
+                        .border(1.dp, Slate200, CircleShape)
                         .clickable {
                             if (checkState != DictationCheckState.CORRECT && dictJamos.isNotEmpty()) {
                                 dictJamos = dictJamos.dropLast(1)
                                 checkState = DictationCheckState.IDLE
                             }
                         }
-                        .padding(horizontal = 9.dp, vertical = 4.dp),
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    HangulGoIcon(kind = HangulGoIconKind.BACKSPACE, size = 13.dp, tint = Onyx800)
+                    HangulGoIcon(kind = HangulGoIconKind.BACKSPACE, size = 13.dp, tint = Slate500)
                     Text(
                         text = "Hapus",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
                         color = Onyx800
                     )
                 }
@@ -235,9 +227,13 @@ fun StudyMode4Dictation(
                     val slotFill = when (checkState) {
                         DictationCheckState.IDLE -> Paper100
                         DictationCheckState.CORRECT -> Volt500
-                        DictationCheckState.WRONG -> PopCoral.copy(alpha = 0.16f)
+                        DictationCheckState.WRONG -> PopCoral.copy(alpha = 0.14f)
                     }
-                    val slotBorder = if (checkState == DictationCheckState.WRONG) PopCoral else Onyx800
+                    val slotBorder = when (checkState) {
+                        DictationCheckState.IDLE -> if (block.isNotEmpty()) Onyx800 else Slate200
+                        DictationCheckState.CORRECT -> Volt500
+                        DictationCheckState.WRONG -> PopCoral
+                    }
                     val slotTextColor = when {
                         block.isEmpty() -> Slate300
                         checkState == DictationCheckState.WRONG -> PopCoral
@@ -246,14 +242,14 @@ fun StudyMode4Dictation(
 
                     Box(
                         modifier = Modifier
-                            .size(64.dp)
+                            .size(66.dp)
                             .background(slotFill, RoundedCornerShape(16.dp))
-                            .border(2.dp, slotBorder, RoundedCornerShape(16.dp)),
+                            .border(1.5.dp, slotBorder, RoundedCornerShape(16.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = block.ifEmpty { "?" },
-                            fontSize = if (block.isEmpty()) 18.sp else 30.sp,
+                            text = block.ifEmpty { "·" },
+                            fontSize = if (block.isEmpty()) 22.sp else 32.sp,
                             fontWeight = FontWeight.Black,
                             color = slotTextColor
                         )
@@ -262,40 +258,34 @@ fun StudyMode4Dictation(
             }
         }
 
-        // Jamo Tile Pad (5 columns + Reset tile)
+        // Jamo Tile Pad
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = "KETUK UBIN JAMO (HURUF DASAR)",
-                fontSize = 9.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = Slate500
-            )
-
-            val padEntries: List<String?> = item.jamoPool + listOf(null) // null represents Reset tile
+            val padEntries: List<String?> = item.jamoPool + listOf(null)
             padEntries.chunked(5).forEach { rowEntries ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     rowEntries.forEach { entry ->
                         if (entry != null) {
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .neoStickerCard(fill = Paper100, cornerRadius = 12.dp, shadow = NeoShadowSize.SMALL)
+                                    .background(Paper100, RoundedCornerShape(12.dp))
+                                    .border(1.dp, Slate200, RoundedCornerShape(12.dp))
                                     .clickable(enabled = checkState != DictationCheckState.CORRECT) {
                                         if (dictJamos.size < 9) {
                                             dictJamos = dictJamos + entry
                                             checkState = DictationCheckState.IDLE
                                         }
                                     }
-                                    .padding(vertical = 9.dp),
+                                    .padding(vertical = 11.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = entry,
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.Black,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
                                     color = Onyx800
                                 )
                             }
@@ -304,18 +294,17 @@ fun StudyMode4Dictation(
                                 modifier = Modifier
                                     .weight(1f)
                                     .background(Onyx800, RoundedCornerShape(12.dp))
-                                    .border(2.dp, Onyx800, RoundedCornerShape(12.dp))
                                     .clickable {
                                         dictJamos = emptyList()
                                         checkState = DictationCheckState.IDLE
                                     }
-                                    .padding(vertical = 12.dp),
+                                    .padding(vertical = 13.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = "Reset",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = Paper50
                                 )
                             }
@@ -334,17 +323,17 @@ fun StudyMode4Dictation(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Onyx800, RoundedCornerShape(16.dp))
-                    .padding(12.dp),
+                    .padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(30.dp)
+                        .size(28.dp)
                         .background(Volt500, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    HangulGoIcon(kind = HangulGoIconKind.CHECK, size = 15.dp, tint = Onyx800)
+                    HangulGoIcon(kind = HangulGoIconKind.CHECK, size = 14.dp, tint = Onyx800)
                 }
 
                 Column(
@@ -354,13 +343,13 @@ fun StudyMode4Dictation(
                     Text(
                         text = "Benar! +35 XP",
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         color = Volt400
                     )
                     Text(
                         text = "${item.targetWord} = ${item.meaningId}",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Medium,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Normal,
                         color = Slate300
                     )
                 }
@@ -379,7 +368,7 @@ fun StudyMode4Dictation(
                     Text(
                         text = "Lanjut",
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         color = Onyx800
                     )
                 }
@@ -389,12 +378,7 @@ fun StudyMode4Dictation(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .neoStickerPill(
-                        fill = if (hasInput) Volt500 else Paper200,
-                        borderColor = if (hasInput) Onyx800 else Slate300,
-                        borderWidth = 2.dp,
-                        shadow = if (hasInput) NeoShadowSize.SMALL else null
-                    )
+                    .background(if (hasInput) Volt500 else Paper200, CircleShape)
                     .clickable(enabled = hasInput) {
                         if (userWord == item.targetWord) {
                             checkState = DictationCheckState.CORRECT
@@ -405,17 +389,17 @@ fun StudyMode4Dictation(
                             checkState = DictationCheckState.WRONG
                         }
                     }
-                    .padding(vertical = 11.dp),
+                    .padding(vertical = 13.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = if (checkState == DictationCheckState.WRONG) {
-                        "Belum Pas — Periksa Susunan Huruf"
+                        "Belum pas — periksa lagi susunannya"
                     } else {
                         "Periksa Jawaban"
                     },
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
                     color = if (hasInput) Onyx800 else Slate400
                 )
             }

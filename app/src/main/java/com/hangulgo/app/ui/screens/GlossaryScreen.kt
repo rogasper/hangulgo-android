@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -29,8 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -46,9 +43,9 @@ import com.hangulgo.app.ui.theme.Onyx800
 import com.hangulgo.app.ui.theme.Paper100
 import com.hangulgo.app.ui.theme.Paper50
 import com.hangulgo.app.ui.theme.PeekableRomanizationText
-import com.hangulgo.app.ui.theme.PopViolet
+import com.hangulgo.app.ui.theme.Slate200
+import com.hangulgo.app.ui.theme.Slate400
 import com.hangulgo.app.ui.theme.Slate500
-import com.hangulgo.app.ui.theme.Volt400
 import com.hangulgo.app.ui.theme.Volt500
 import com.hangulgo.app.ui.theme.neoStickerCard
 import com.hangulgo.app.ui.theme.neoStickerPill
@@ -70,164 +67,147 @@ fun GlossaryScreen(
     onAddCustomTerm: (CustomTermDraft) -> Unit
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
-    val headerShape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Paper100)
             .verticalScroll(rememberScrollState())
+            .statusBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Header
+        // Calm Header
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(headerShape)
-                .background(Brush.verticalGradient(listOf(Volt500, Paper100)))
-                .statusBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .background(Onyx800, CircleShape)
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = "FINTECH GLOSSARY & FSRS-6",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Volt400
-                    )
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Blocked Domain Glossary",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Onyx800
+                    text = "Glossary",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Black,
+                    color = Onyx800,
+                    letterSpacing = (-0.4).sp
+                )
+                Text(
+                    text = "${filteredCards.size} istilah FinTech",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = Slate500
                 )
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
                     modifier = Modifier
-                        .neoStickerPill(fill = Paper50, borderColor = Onyx800, borderWidth = 2.dp, shadow = NeoShadowSize.SMALL)
-                        .clickable { showAddDialog = true }
-                        .padding(horizontal = 11.dp, vertical = 8.dp)
+                        .neoStickerPill(fill = Paper50, borderColor = Slate200)
+                        .clickable(onClick = onOpenSpecFading)
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
                 ) {
                     Text(
-                        text = "+ Tambah",
+                        text = "Spec Fading",
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.SemiBold,
                         color = Onyx800
                     )
                 }
 
                 Box(
                     modifier = Modifier
-                        .background(Onyx800, CircleShape)
-                        .clickable(onClick = onOpenSpecFading)
-                        .padding(horizontal = 11.dp, vertical = 8.dp)
+                        .background(Volt500, CircleShape)
+                        .clickable { showAddDialog = true }
+                        .padding(horizontal = 13.dp, vertical = 8.dp)
                 ) {
                     Text(
-                        text = "Spec Fading",
+                        text = "+ Tambah",
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Volt400
+                        fontWeight = FontWeight.Bold,
+                        color = Onyx800
                     )
                 }
             }
         }
 
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+        // Minimal Search Bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .neoStickerPill(fill = Paper50, borderColor = Slate200)
+                .padding(horizontal = 14.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Search bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .neoStickerPill(fill = Paper50, borderColor = Onyx800, borderWidth = 2.dp, shadow = NeoShadowSize.SMALL)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                HangulGoIcon(kind = HangulGoIconKind.SEARCH, size = 15.dp, tint = Onyx800)
-                Box(modifier = Modifier.weight(1f)) {
-                    if (searchQuery.isEmpty()) {
-                        Text(
-                            text = "Cari istilah Korea, romanisasi, atau arti...",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Slate500
-                        )
-                    }
-                    BasicTextField(
-                        value = searchQuery,
-                        onValueChange = onSearchQueryChange,
-                        singleLine = true,
-                        textStyle = TextStyle(
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Onyx800
-                        ),
-                        cursorBrush = SolidColor(Onyx800),
-                        modifier = Modifier.fillMaxWidth()
+            HangulGoIcon(kind = HangulGoIconKind.SEARCH, size = 15.dp, tint = Slate400)
+            Box(modifier = Modifier.weight(1f)) {
+                if (searchQuery.isEmpty()) {
+                    Text(
+                        text = "Cari istilah Korea, romanisasi, atau arti...",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = Slate400
                     )
                 }
-                if (searchQuery.isNotEmpty()) {
-                    HangulGoIcon(
-                        kind = HangulGoIconKind.CLOSE,
-                        size = 13.dp,
-                        tint = Slate500,
-                        modifier = Modifier.clickable { onSearchQueryChange("") }
-                    )
-                }
-            }
-
-            // Domain filter chips
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                GlossaryFilterChip(
-                    label = "#Semua_Domain",
-                    active = activeDomainTag == "ALL",
-                    onClick = { onDomainTagSelected("ALL") }
+                BasicTextField(
+                    value = searchQuery,
+                    onValueChange = onSearchQueryChange,
+                    singleLine = true,
+                    textStyle = TextStyle(
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Onyx800
+                    ),
+                    cursorBrush = SolidColor(Onyx800),
+                    modifier = Modifier.fillMaxWidth()
                 )
-                domains.forEach { domain ->
-                    GlossaryFilterChip(
-                        label = domain.chipLabel,
-                        active = activeDomainTag == domain.tagKey,
-                        onClick = { onDomainTagSelected(domain.tagKey) }
-                    )
-                }
             }
+            if (searchQuery.isNotEmpty()) {
+                HangulGoIcon(
+                    kind = HangulGoIconKind.CLOSE,
+                    size = 13.dp,
+                    tint = Slate400,
+                    modifier = Modifier.clickable { onSearchQueryChange("") }
+                )
+            }
+        }
 
-            // Glossary cards
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                filteredCards.forEach { card ->
-                    GlossaryCardItem(
-                        card = card,
-                        noRomanizationActive = noRomanizationActive,
-                        onSpeak = { onSpeak(card.hangul) },
-                        onToggleSrsDeck = { onToggleSrsDeck(card) }
-                    )
-                }
+        // Domain filter chips
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            GlossaryFilterChip(
+                label = "Semua",
+                active = activeDomainTag == "ALL",
+                onClick = { onDomainTagSelected("ALL") }
+            )
+            domains.forEach { domain ->
+                GlossaryFilterChip(
+                    label = domain.chipLabel.removePrefix("#"),
+                    active = activeDomainTag == domain.tagKey,
+                    onClick = { onDomainTagSelected(domain.tagKey) }
+                )
+            }
+        }
+
+        // Glossary Cards
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            filteredCards.forEach { card ->
+                GlossaryCardItem(
+                    card = card,
+                    noRomanizationActive = noRomanizationActive,
+                    onSpeak = { onSpeak(card.hangul) },
+                    onToggleSrsDeck = { onToggleSrsDeck(card) }
+                )
             }
         }
 
         Spacer(
             modifier = Modifier
-                .height(112.dp)
+                .height(96.dp)
                 .navigationBarsPadding()
         )
     }
@@ -253,20 +233,16 @@ private fun GlossaryFilterChip(
 ) {
     Box(
         modifier = Modifier
-            .neoStickerPill(
-                fill = if (active) Volt500 else Paper50,
-                borderColor = Onyx800,
-                borderWidth = 2.dp,
-                shadow = null
-            )
+            .background(if (active) Onyx800 else Paper50, CircleShape)
+            .border(1.dp, if (active) Onyx800 else Slate200, CircleShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 6.dp)
+            .padding(horizontal = 13.dp, vertical = 7.dp)
     ) {
         Text(
             text = label,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.ExtraBold,
-            color = Onyx800,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (active) Paper50 else Slate500,
             maxLines = 1
         )
     }
@@ -283,13 +259,13 @@ private fun GlossaryCardItem(
         modifier = Modifier
             .fillMaxWidth()
             .neoStickerCard(fill = Paper50, cornerRadius = 18.dp, shadow = NeoShadowSize.SMALL)
-            .padding(13.dp),
+            .padding(16.dp),
         verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -297,8 +273,8 @@ private fun GlossaryCardItem(
             ) {
                 Text(
                     text = card.hangul,
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Black,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
                     color = Onyx800
                 )
 
@@ -311,25 +287,26 @@ private fun GlossaryCardItem(
                     noRomanizationActive = noRomanizationActive,
                     style = TextStyle(
                         fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         fontSize = 12.sp
                     ),
-                    color = PopViolet
+                    color = Slate500
                 )
             }
 
             Text(
                 text = card.meaningId,
                 fontSize = 13.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.SemiBold,
                 color = Onyx800
             )
 
             Text(
                 text = card.batchimBreakdown,
                 fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                color = Slate500
+                fontWeight = FontWeight.Normal,
+                color = Slate500,
+                lineHeight = 16.sp
             )
         }
 
@@ -341,7 +318,7 @@ private fun GlossaryCardItem(
                 modifier = Modifier
                     .size(34.dp)
                     .background(Paper100, CircleShape)
-                    .border(2.dp, Onyx800, CircleShape)
+                    .border(1.dp, Slate200, CircleShape)
                     .clickable(onClick = onSpeak),
                 contentAlignment = Alignment.Center
             ) {
@@ -350,8 +327,15 @@ private fun GlossaryCardItem(
 
             Row(
                 modifier = Modifier
-                    .background(if (card.inSrsDeck) Volt500 else Onyx800, CircleShape)
-                    .border(2.dp, Onyx800, CircleShape)
+                    .background(
+                        if (card.inSrsDeck) Volt500.copy(alpha = 0.45f) else Paper100,
+                        CircleShape
+                    )
+                    .border(
+                        1.dp,
+                        if (card.inSrsDeck) Volt500 else Slate200,
+                        CircleShape
+                    )
                     .clickable(onClick = onToggleSrsDeck)
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -361,10 +345,10 @@ private fun GlossaryCardItem(
                     HangulGoIcon(kind = HangulGoIconKind.CHECK, size = 11.dp, tint = Onyx800)
                 }
                 Text(
-                    text = if (card.inSrsDeck) "Di FSRS-6" else "+ FSRS-6",
+                    text = if (card.inSrsDeck) "FSRS-6" else "+ FSRS",
                     fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = if (card.inSrsDeck) Onyx800 else Paper50
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (card.inSrsDeck) Onyx800 else Slate500
                 )
             }
         }

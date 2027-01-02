@@ -28,7 +28,7 @@ class SeedMappingAndDesignSystemTest {
         val metricEntities = payload.heatmapItems.mapIndexed { index, seed -> seed.toEntity(index) }
         val taskEntities = payload.dailyTasks.mapIndexed { index, seed -> seed.toEntity(index) }
 
-        assertEquals(30, cardEntities.size)
+        assertEquals(48, cardEntities.size)
         assertEquals(10, metricEntities.size)
         assertEquals(3, taskEntities.size)
 

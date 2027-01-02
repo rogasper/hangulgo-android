@@ -19,9 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -32,77 +30,64 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 enum class NeoShadowSize(val offsetDp: Dp) {
-    SMALL(2.dp),
-    REGULAR(4.dp),
+    SMALL(1.dp),
+    REGULAR(3.dp),
     LARGE(6.dp)
 }
 
 /**
- * Draws a Neo-Brutalist sticker card with a hard bottom drop shadow.
- * Never place .clip(...) before this modifier or the hard shadow offset will be clipped.
+ * Calm Minimal elevated card with hairline border and soft ambient shadow.
  */
 fun Modifier.neoStickerCard(
     fill: Color = Paper50,
-    borderColor: Color = Onyx800,
-    cornerRadius: Dp = 24.dp,
-    borderWidth: Dp = 2.dp,
+    borderColor: Color = Slate200,
+    cornerRadius: Dp = 20.dp,
+    borderWidth: Dp = 1.dp,
     shadow: NeoShadowSize = NeoShadowSize.REGULAR
-): Modifier = this
-    .drawBehind {
-        val radiusPx = cornerRadius.toPx()
-        val cr = CornerRadius(radiusPx, radiusPx)
-        drawRoundRect(
-            color = Onyx800,
-            topLeft = Offset(x = 0f, y = shadow.offsetDp.toPx()),
-            size = size,
-            cornerRadius = cr
+): Modifier {
+    val shape = RoundedCornerShape(cornerRadius)
+    return this
+        .shadow(
+            elevation = shadow.offsetDp,
+            shape = shape,
+            ambientColor = Onyx800.copy(alpha = 0.08f),
+            spotColor = Onyx800.copy(alpha = 0.08f)
         )
-        drawRoundRect(
-            color = fill,
-            topLeft = Offset.Zero,
-            size = size,
-            cornerRadius = cr
+        .background(color = fill, shape = shape)
+        .border(
+            width = borderWidth,
+            color = borderColor,
+            shape = shape
         )
-    }
-    .border(
-        width = borderWidth,
-        color = borderColor,
-        shape = RoundedCornerShape(cornerRadius)
-    )
+}
 
 /**
- * Draws a Neo-Brutalist pill sticker with an optional hard bottom drop shadow.
- * Never place .clip(...) before this modifier or the hard shadow offset will be clipped.
+ * Calm Minimal pill surface with optional subtle elevation and hairline border.
  */
 fun Modifier.neoStickerPill(
     fill: Color,
-    borderColor: Color = Onyx800,
-    borderWidth: Dp = 2.dp,
-    shadow: NeoShadowSize? = NeoShadowSize.SMALL
-): Modifier = this
-    .drawBehind {
-        val radiusPx = size.height / 2f
-        val cr = CornerRadius(radiusPx, radiusPx)
-        if (shadow != null) {
-            drawRoundRect(
-                color = Onyx800,
-                topLeft = Offset(x = 0f, y = shadow.offsetDp.toPx()),
-                size = size,
-                cornerRadius = cr
-            )
-        }
-        drawRoundRect(
-            color = fill,
-            topLeft = Offset.Zero,
-            size = size,
-            cornerRadius = cr
+    borderColor: Color = Slate200,
+    borderWidth: Dp = 1.dp,
+    shadow: NeoShadowSize? = null
+): Modifier {
+    val base = if (shadow != null) {
+        this.shadow(
+            elevation = shadow.offsetDp,
+            shape = CircleShape,
+            ambientColor = Onyx800.copy(alpha = 0.08f),
+            spotColor = Onyx800.copy(alpha = 0.08f)
         )
+    } else {
+        this
     }
-    .border(
-        width = borderWidth,
-        color = borderColor,
-        shape = CircleShape
-    )
+    return base
+        .background(color = fill, shape = CircleShape)
+        .border(
+            width = borderWidth,
+            color = borderColor,
+            shape = CircleShape
+        )
+}
 
 /**
  * Renders romanization text that automatically blurs/obscures when No-Romanization
@@ -116,10 +101,10 @@ fun PeekableRomanizationText(
     modifier: Modifier = Modifier,
     style: TextStyle = TextStyle(
         fontFamily = FontFamily.Monospace,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.Medium,
         fontSize = 11.sp
     ),
-    color: Color = PopViolet,
+    color: Color = Slate500,
     showUnderlineWhenActive: Boolean = true
 ) {
     var isPeeked by remember { mutableStateOf(false) }
@@ -139,7 +124,7 @@ fun PeekableRomanizationText(
     }
 
     val blurModifier = when {
-        blurred && supportsNativeBlur -> Modifier.blur(5.dp).alpha(0.4f)
+        blurred && supportsNativeBlur -> Modifier.blur(5.dp).alpha(0.35f)
         blurred -> Modifier
             .background(Paper200, RoundedCornerShape(6.dp))
             .padding(horizontal = 4.dp, vertical = 1.dp)

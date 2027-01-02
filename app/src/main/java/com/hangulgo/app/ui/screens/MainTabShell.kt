@@ -91,7 +91,7 @@ fun MainTabShell(
                 Text(
                     text = errorMsg,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = Paper50,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -108,7 +108,6 @@ fun MainTabShell(
             ) {
                 when (uiState.activeTab) {
                     AppTab.BERANDA -> BerandaScreen(
-                        searchQuery = uiState.searchQuery,
                         activeDomainTag = uiState.activeDomainTag,
                         domains = domains,
                         previewCards = previewCards,
@@ -118,7 +117,6 @@ fun MainTabShell(
                         noRomanizationActive = uiState.noRomanizationActive,
                         freezeNewCards = uiState.profile.freezeNewCards,
                         dueCount = dueCards.size,
-                        onSearchQueryChange = viewModel::setSearchQuery,
                         onDomainTagSelected = viewModel::setActiveDomainTag,
                         onToggleNoRomanization = viewModel::toggleNoRomanization,
                         onToggleFreezeNewCards = viewModel::toggleFreezeNewCards,
@@ -158,7 +156,7 @@ fun MainTabShell(
             }
         }
 
-        // Floating Dark Pill Dock (unclipped raised center MULAI button)
+        // Sleek Calm Floating Dark Pill Dock (unclipped raised center MULAI button)
         if (!uiState.studyModeOpen && !uiState.fsrsReviewOpen) {
             FloatingPillDock(
                 activeTab = uiState.activeTab,
@@ -167,7 +165,7 @@ fun MainTabShell(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
             )
         }
 
@@ -227,7 +225,7 @@ private fun AudioToastBanner(
             .fillMaxWidth()
             .background(Onyx800)
             .statusBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -235,8 +233,8 @@ private fun AudioToastBanner(
         Text(
             text = text,
             fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            color = Volt400,
+            fontWeight = FontWeight.Medium,
+            color = Paper50,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
@@ -244,7 +242,7 @@ private fun AudioToastBanner(
         HangulGoIcon(
             kind = HangulGoIconKind.CLOSE,
             size = 13.dp,
-            tint = Paper50,
+            tint = Slate400,
             modifier = Modifier.clickable(onClick = onDismiss)
         )
     }
@@ -261,11 +259,15 @@ private fun FloatingPillDock(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.BottomCenter
     ) {
-        // Dark capsule bar layer (no clipping applied to the raised MULAI button)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(elevation = 12.dp, shape = CircleShape)
+                .shadow(
+                    elevation = 10.dp,
+                    shape = CircleShape,
+                    ambientColor = Onyx800.copy(alpha = 0.16f),
+                    spotColor = Onyx800.copy(alpha = 0.16f)
+                )
                 .background(Onyx800, CircleShape)
                 .border(1.dp, Onyx700, CircleShape)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -302,28 +304,28 @@ private fun FloatingPillDock(
             )
         }
 
-        // Raised center MULAI button layered as sibling so it is never clipped
+        // Raised center MULAI button (unclipped sibling, clean Paper100 cutout ring)
         Column(
             modifier = Modifier
-                .padding(bottom = 16.dp)
-                .size(60.dp)
+                .padding(bottom = 14.dp)
+                .size(56.dp)
                 .shadow(
-                    elevation = 10.dp,
+                    elevation = 6.dp,
                     shape = CircleShape,
-                    ambientColor = Volt500,
-                    spotColor = Volt500
+                    ambientColor = Onyx800.copy(alpha = 0.2f),
+                    spotColor = Onyx800.copy(alpha = 0.2f)
                 )
                 .background(Volt500, CircleShape)
-                .border(4.dp, Onyx800, CircleShape)
+                .border(3.dp, Paper100, CircleShape)
                 .clickable(onClick = onStartStudy),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            HangulGoIcon(kind = HangulGoIconKind.BOLT, size = 17.dp, tint = Onyx800)
+            HangulGoIcon(kind = HangulGoIconKind.BOLT, size = 16.dp, tint = Onyx800)
             Text(
                 text = "MULAI",
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Black,
+                fontSize = 8.sp,
+                fontWeight = FontWeight.ExtraBold,
                 color = Onyx800
             )
         }
@@ -344,13 +346,13 @@ private fun DockTabButton(
             .clickable(onClick = onClick)
             .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
         HangulGoIcon(kind = icon, size = 17.dp, tint = tint)
         Text(
             text = label,
             fontSize = 9.sp,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             color = tint,
             maxLines = 1
         )

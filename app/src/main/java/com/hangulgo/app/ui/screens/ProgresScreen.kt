@@ -18,12 +18,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -34,14 +33,11 @@ import com.hangulgo.app.ui.components.MascotSpecChip
 import com.hangulgo.app.ui.theme.NeoShadowSize
 import com.hangulgo.app.ui.theme.Onyx800
 import com.hangulgo.app.ui.theme.Paper100
+import com.hangulgo.app.ui.theme.Paper200
 import com.hangulgo.app.ui.theme.Paper50
 import com.hangulgo.app.ui.theme.PopCoral
-import com.hangulgo.app.ui.theme.PopViolet
 import com.hangulgo.app.ui.theme.Slate200
-import com.hangulgo.app.ui.theme.Slate300
 import com.hangulgo.app.ui.theme.Slate500
-import com.hangulgo.app.ui.theme.Volt300
-import com.hangulgo.app.ui.theme.Volt400
 import com.hangulgo.app.ui.theme.Volt500
 import com.hangulgo.app.ui.theme.neoStickerCard
 
@@ -58,14 +54,6 @@ private val roadmapPhases = listOf(
     RoadmapPhase("Bulan 4–6", "Raw Spec 98% Coverage & Meeting", "10%", false)
 )
 
-private fun heatmapTileColor(pct: Int): Color  {
-    return when {
-        pct >= 85 -> Volt400
-        pct >= 75 -> Paper100
-        else -> PopCoral.copy(alpha = 0.25f)
-    }
-}
-
 @Composable
 fun ProgresScreen(
     metrics: List<MasteryMetricEntity>,
@@ -73,279 +61,236 @@ fun ProgresScreen(
     streakDays: Int,
     onSpeak: (String) -> Unit
 ) {
-    val headerShape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
-
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Paper100)
             .verticalScroll(rememberScrollState())
+            .statusBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
+        // Calm Header
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "Progres",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Black,
+                    color = Onyx800,
+                    letterSpacing = (-0.4).sp
+                )
+                Text(
+                    text = "Target kompetensi < 6 bulan",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = Slate500
+                )
+            }
+            MascotSpecChip(size = 44.dp)
+        }
+
+        // Unified 3-column metrics card
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .neoStickerCard(fill = Paper50, cornerRadius = 20.dp, shadow = NeoShadowSize.SMALL)
+                .padding(vertical = 16.dp, horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            StatColumn(value = "$averageMasteryPct%", label = "Mastery", modifier = Modifier.weight(1f))
+            StatColumn(value = "95.4%", label = "Spec Coverage", modifier = Modifier.weight(1f))
+            StatColumn(value = "$streakDays Hari", label = "Streak", modifier = Modifier.weight(1f))
+        }
+
+        // Calm Mastery Heatmap
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(headerShape)
-                .background(Brush.verticalGradient(listOf(Volt500, Paper100)))
-                .statusBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .neoStickerCard(fill = Paper50, cornerRadius = 20.dp, shadow = NeoShadowSize.SMALL)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .background(Onyx800, CircleShape)
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = "KOMPETENSI & ROADMAP < 6 BULAN",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Volt400
-                        )
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = "Mastery & Lexical Coverage",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Onyx800
-                    )
-                }
-
-                MascotSpecChip(size = 58.dp)
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .background(Onyx800, RoundedCornerShape(16.dp))
-                        .border(2.dp, Onyx800, RoundedCornerShape(16.dp))
-                        .padding(vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    Text(
-                        text = "$averageMasteryPct%",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Volt400
-                    )
-                    Text(
-                        text = "MASTERY HURUF",
-                        fontSize = 9.sp,
+                        text = "Mastery Heatmap",
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Slate300
-                    )
-                }
-
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .neoStickerCard(
-                            fill = Paper50,
-                            cornerRadius = 16.dp,
-                            shadow = NeoShadowSize.SMALL
-                        )
-                        .padding(vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                ) {
-                    Text(
-                        text = "95.4%",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Black,
                         color = Onyx800
                     )
                     Text(
-                        text = "SPEC COVERAGE",
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
+                        text = "Ketuk huruf untuk mendengar pelafalan",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Normal,
                         color = Slate500
                     )
                 }
-
-                Column(
+                Box(
                     modifier = Modifier
-                        .weight(1f)
-                        .neoStickerCard(
-                            fill = Paper50,
-                            cornerRadius = 16.dp,
-                            shadow = NeoShadowSize.SMALL
-                        )
-                        .padding(vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                        .background(Paper100, CircleShape)
+                        .border(1.dp, Slate200, CircleShape)
+                        .padding(horizontal = 9.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "$streakDays Hari",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Black,
-                        color = PopViolet
-                    )
-                    Text(
-                        text = "STREAK AKTIF",
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Slate500
+                        text = "Avg $averageMasteryPct%",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFamily = FontFamily.Monospace,
+                        color = Onyx800
                     )
                 }
             }
-        }
-                Column(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    // Heatmap Card
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .neoStickerCard(fill = Paper50, cornerRadius = 24.dp)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                metrics.chunked(5).forEach { rowItems ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
+                        rowItems.forEach { metric ->
                             Column(
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .background(calmHeatmapColor(metric.accuracyPct), RoundedCornerShape(14.dp))
+                                    .border(1.dp, Slate200, RoundedCornerShape(14.dp))
+                                    .clickable { onSpeak(metric.glyph) }
+                                    .padding(vertical = 10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 Text(
-                                    text = "Mastery Heatmap (Trigger Buta Latin >= 85%)",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    text = metric.glyph,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
                                     color = Onyx800
                                 )
                                 Text(
-                                    text = "Ketuk huruf untuk mendengar pelafalan",
-                                    fontSize = 10.sp,
+                                    text = "${metric.accuracyPct}%",
+                                    fontSize = 9.sp,
                                     fontWeight = FontWeight.Medium,
+                                    fontFamily = FontFamily.Monospace,
                                     color = Slate500
                                 )
                             }
-                            Box(
-                                modifier = Modifier
-                                    .background(Onyx800, CircleShape)
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                            ) {
-                                Text(
-                                    text = "Avg $averageMasteryPct%",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = Volt400
-                                )
-                            }
                         }
-
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            metrics.chunked(5).forEach { rowItems ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    rowItems.forEach { metric ->
-                                        Column(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .background(heatmapTileColor(metric.accuracyPct), RoundedCornerShape(12.dp))
-                                                .border(2.dp, Onyx800, RoundedCornerShape(12.dp))
-                                                .clickable { onSpeak(metric.glyph) }
-                                                .padding(vertical = 8.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                                        ) {
-                                            Text(
-                                                text = metric.glyph,
-                                                fontSize = 15.sp,
-                                                fontWeight = FontWeight.Black,
-                                                color = Onyx800
-                                            )
-                                            Text(
-                                                text = "${metric.accuracyPct}%",
-                                                fontSize = 9.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                fontFamily = FontFamily.Monospace,
-                                                color = Onyx800.copy(alpha = 0.8f)
-                                            )
-                                        }
-                                    }
-                                    repeat((5 - rowItems.size).coerceAtLeast(0)) {
-                                        Spacer(modifier = Modifier.weight(1f))
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Roadmap Card
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .neoStickerCard(fill = Paper50, cornerRadius = 24.dp)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = "Peta Target < 6 Bulan",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Onyx800
-                        )
-
-                        roadmapPhases.forEach { item ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(
-                                        if (item.active) Volt300.copy(alpha = 0.45f) else Paper100,
-                                        RoundedCornerShape(16.dp)
-                                    )
-                                    .border(
-                                        1.5.dp,
-                                        if (item.active) Onyx800 else Slate200,
-                                        RoundedCornerShape(16.dp)
-                                    )
-                                    .padding(11.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "${item.phase} · ${item.label}",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Onyx800,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Text(
-                                    text = item.pct,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = Onyx800
-                                )
-                            }
+                        repeat((5 - rowItems.size).coerceAtLeast(0)) {
+                            Spacer(modifier = Modifier.weight(1f))
                         }
                     }
                 }
+            }
+        }
 
-                Spacer(
+        // Roadmap Card
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .neoStickerCard(fill = Paper50, cornerRadius = 20.dp, shadow = NeoShadowSize.SMALL)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+        ) {
+            Text(
+                text = "Peta Target < 6 Bulan",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = Onyx800,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+
+            roadmapPhases.forEachIndexed { index, item ->
+                Row(
                     modifier = Modifier
-                        .height(112.dp)
-                        .navigationBarsPadding()
-                )
+                        .fillMaxWidth()
+                        .padding(vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = item.phase,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (item.active) Onyx800 else Slate500
+                        )
+                        Text(
+                            text = item.label,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Onyx800
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .background(
+                                if (item.active) Volt500.copy(alpha = 0.45f) else Paper100,
+                                CircleShape
+                            )
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = item.pct,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace,
+                            color = Onyx800
+                        )
+                    }
+                }
+                if (index < roadmapPhases.lastIndex) {
+                    HorizontalDivider(color = Paper200)
+                }
+            }
+        }
+
+        Spacer(
+            modifier = Modifier
+                .height(96.dp)
+                .navigationBarsPadding()
+        )
+    }
+}
+
+@Composable
+private fun StatColumn(
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        Text(
+            text = value,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold,
+            color = Onyx800
+        )
+        Text(
+            text = label,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            color = Slate500
+        )
+    }
+}
+
+private fun calmHeatmapColor(pct: Int): Color {
+    return when {
+        pct >= 85 -> Volt500.copy(alpha = 0.32f)
+        pct >= 75 -> Paper100
+        else -> PopCoral.copy(alpha = 0.14f)
     }
 }

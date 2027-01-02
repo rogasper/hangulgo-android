@@ -19,8 +19,8 @@ class SeedLoaderTest {
         val payload = SeedLoader.parseJson(assetFile.readText(Charsets.UTF_8))
 
         assertEquals("1.0.0", payload.schemaVersion)
-        assertEquals(5, payload.domains.size)
-        assertEquals(30, payload.cards.size)
+        assertEquals(8, payload.domains.size)
+        assertEquals(48, payload.cards.size)
         assertEquals(5, payload.specSentences.size)
         assertEquals(6, payload.soundShiftCards.size)
         assertEquals(4, payload.hvptProfiles.size)

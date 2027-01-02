@@ -57,12 +57,12 @@ import com.hangulgo.app.ui.theme.PeekableRomanizationText
 import com.hangulgo.app.ui.theme.PopCoral
 import com.hangulgo.app.ui.theme.PopSky
 import com.hangulgo.app.ui.theme.PopViolet
+import com.hangulgo.app.ui.theme.Slate200
 import com.hangulgo.app.ui.theme.Slate300
 import com.hangulgo.app.ui.theme.Slate500
 import com.hangulgo.app.ui.theme.Volt400
 import com.hangulgo.app.ui.theme.Volt500
 import com.hangulgo.app.ui.theme.neoStickerCard
-import com.hangulgo.app.ui.theme.neoStickerPill
 
 @Composable
 fun FsrsReviewSessionScreen(
@@ -121,103 +121,97 @@ fun FsrsReviewSessionScreen(
             .fillMaxSize()
             .background(Paper100)
     ) {
-        // Top Bar
-        Column(
+        // Calm White Top Bar
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Volt500)
+                .background(Paper50)
                 .statusBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 12.dp)
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .background(Paper100, CircleShape)
+                    .clickable(onClick = onClose),
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .background(Onyx800, CircleShape)
-                        .clickable(onClick = onClose),
-                    contentAlignment = Alignment.Center
-                ) {
-                    HangulGoIcon(kind = HangulGoIconKind.CLOSE, size = 15.dp, tint = Paper50)
-                }
+                HangulGoIcon(kind = HangulGoIconKind.CLOSE, size = 15.dp, tint = Onyx800)
+            }
 
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "FSRS-6 REVIEW",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Onyx800
-                        )
-                        Text(
-                            text = "Sisa ${queueIds.size} · $xp XP",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Onyx800
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(CircleShape)
-                            .background(Onyx800.copy(alpha = 0.2f))
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(progressFraction)
-                                .fillMaxHeight()
-                                .clip(CircleShape)
-                                .background(Onyx800)
-                        )
-                    }
-                }
-
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 Row(
-                    modifier = Modifier
-                        .neoStickerPill(
-                            fill = if (noRomanizationActive) PopCoral else Paper50,
-                            borderColor = Onyx800,
-                            borderWidth = 2.dp,
-                            shadow = null
-                        )
-                        .clickable(onClick = onToggleNoRomanization)
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    HangulGoIcon(
-                        kind = if (noRomanizationActive) HangulGoIconKind.EYE_OFF else HangulGoIconKind.EYE,
-                        size = 12.dp,
-                        tint = if (noRomanizationActive) Paper50 else Onyx800
+                    Text(
+                        text = "Ulasan FSRS-6",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Onyx800
                     )
                     Text(
-                        text = if (noRomanizationActive) "Buta Latin" else "Latin",
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = if (noRomanizationActive) Paper50 else Onyx800,
-                        maxLines = 1
+                        text = "Sisa ${queueIds.size} · $xp XP",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Slate500
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .clip(CircleShape)
+                        .background(Paper200)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(progressFraction)
+                            .fillMaxHeight()
+                            .clip(CircleShape)
+                            .background(Onyx800)
                     )
                 }
             }
+
+            Row(
+                modifier = Modifier
+                    .background(
+                        if (noRomanizationActive) PopCoral.copy(alpha = 0.12f) else Paper100,
+                        CircleShape
+                    )
+                    .border(
+                        1.dp,
+                        if (noRomanizationActive) PopCoral.copy(alpha = 0.4f) else Slate200,
+                        CircleShape
+                    )
+                    .clickable(onClick = onToggleNoRomanization)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                HangulGoIcon(
+                    kind = if (noRomanizationActive) HangulGoIconKind.EYE_OFF else HangulGoIconKind.EYE,
+                    size = 12.dp,
+                    tint = if (noRomanizationActive) PopCoral else Slate500
+                )
+                Text(
+                    text = if (noRomanizationActive) "Buta" else "Latin",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (noRomanizationActive) PopCoral else Onyx800,
+                    maxLines = 1
+                )
+            }
         }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(2.dp)
-                .background(Onyx800)
-        )
+        HorizontalDivider(color = Slate200)
 
         // Content Body
         Column(
@@ -225,8 +219,8 @@ fun FsrsReviewSessionScreen(
                 .fillMaxWidth()
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             when {
                 initialTotal == 0 -> EmptyOrFrozenReviewState(
@@ -276,80 +270,70 @@ private fun ActiveReviewCard(
         scheduler.previewIntervals(card.toFsrsSnapshot())
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        // Front Prompt Card
+    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        // Spacious Calm Flashcard
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .neoStickerCard(fill = Paper50, cornerRadius = 24.dp)
-                .padding(18.dp),
+                .neoStickerCard(fill = Paper50, cornerRadius = 24.dp, shadow = NeoShadowSize.REGULAR)
+                .padding(22.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
+                Text(
+                    text = "#${card.tagKey}",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Slate500,
                     modifier = Modifier
-                        .background(Volt500, CircleShape)
-                        .border(1.5.dp, Onyx800, CircleShape)
+                        .background(Paper100, CircleShape)
                         .padding(horizontal = 10.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = "#${card.tagKey}",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Onyx800
-                    )
-                }
+                )
 
-                Box(
+                Text(
+                    text = card.stateRaw,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFamily = FontFamily.Monospace,
+                    color = stateBadgeTextColor(card.stateRaw),
                     modifier = Modifier
-                        .background(stateBadgeColor(card.stateRaw), CircleShape)
-                        .border(1.5.dp, Onyx800, CircleShape)
+                        .background(stateBadgeFillColor(card.stateRaw), CircleShape)
                         .padding(horizontal = 9.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = card.stateRaw,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontFamily = FontFamily.Monospace,
-                        color = Paper50
-                    )
-                }
+                )
             }
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(vertical = 12.dp)
             ) {
                 Text(
                     text = card.hangul,
-                    fontSize = 46.sp,
+                    fontSize = 52.sp,
                     fontWeight = FontWeight.Black,
-                    color = Onyx800,
-                    modifier = Modifier.padding(top = 10.dp)
+                    color = Onyx800
                 )
                 Text(
-                    text = "Ucapkan dalam hati dan ingat artinya sebelum membuka jawaban.",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
+                    text = "Ingat pelafalan dan artinya sebelum membuka jawaban",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Normal,
                     color = Slate500,
                     textAlign = TextAlign.Center
                 )
             }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.padding(bottom = 6.dp)
-            ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(
                     modifier = Modifier
-                        .neoStickerPill(fill = Volt500)
+                        .background(Paper100, CircleShape)
+                        .border(1.dp, Slate200, CircleShape)
                         .clickable { onSpeak(card.hangul, 0.95f, 1.0f, 0) }
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -360,26 +344,27 @@ private fun ActiveReviewCard(
                     }
                     Text(
                         text = "Putar 1.0x",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = Onyx800
                     )
                 }
 
                 Row(
                     modifier = Modifier
-                        .background(Onyx800, CircleShape)
+                        .background(Paper100, CircleShape)
+                        .border(1.dp, Slate200, CircleShape)
                         .clickable { onSpeak(card.hangul, 0.65f, 1.0f, 0) }
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    HangulGoIcon(kind = HangulGoIconKind.TURTLE, size = 13.dp, tint = Volt400)
+                    HangulGoIcon(kind = HangulGoIconKind.TURTLE, size = 13.dp, tint = Slate500)
                     Text(
                         text = "0.65x",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Paper50
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Slate500
                     )
                 }
             }
@@ -389,9 +374,9 @@ private fun ActiveReviewCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .neoStickerPill(fill = Volt500, borderWidth = 2.dp, shadow = NeoShadowSize.REGULAR)
+                    .background(Volt500, CircleShape)
                     .clickable(onClick = onRevealAnswer)
-                    .padding(vertical = 14.dp),
+                    .padding(vertical = 15.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -400,17 +385,17 @@ private fun ActiveReviewCard(
                 Text(
                     text = "Tampilkan Jawaban",
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     color = Onyx800
                 )
             }
         } else {
-            // Dark Answer & Articulation Panel
+            // Answer & Batchim Panel
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .neoStickerCard(fill = Onyx800, borderColor = Onyx800, cornerRadius = 22.dp)
-                    .padding(16.dp),
+                    .neoStickerCard(fill = Onyx800, borderColor = Onyx800, cornerRadius = 22.dp, shadow = NeoShadowSize.SMALL)
+                    .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
@@ -421,14 +406,14 @@ private fun ActiveReviewCard(
                     if (card.spokenHangul != card.hangul) {
                         Box(
                             modifier = Modifier
-                                .background(Volt400, CircleShape)
+                                .background(Volt500.copy(alpha = 0.2f), CircleShape)
                                 .padding(horizontal = 9.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = "Terucap: [${card.spokenHangul}]",
+                                text = "Terucap [${card.spokenHangul}]",
                                 fontSize = 11.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Onyx800
+                                fontWeight = FontWeight.SemiBold,
+                                color = Volt400
                             )
                         }
                     }
@@ -438,33 +423,33 @@ private fun ActiveReviewCard(
                         noRomanizationActive = noRomanizationActive,
                         style = TextStyle(
                             fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Medium,
                             fontSize = 12.sp
                         ),
-                        color = PopSky
+                        color = Slate300
                     )
                 }
 
                 Text(
                     text = card.meaningId,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Black,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
                     color = Paper50
                 )
 
-                HorizontalDivider(color = Paper50.copy(alpha = 0.18f))
+                HorizontalDivider(color = Paper50.copy(alpha = 0.14f))
 
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "ANALISIS BATCHIM & PELAFALAN",
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        text = "Analisis Batchim",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = Volt400
                     )
                     Text(
                         text = card.batchimBreakdown,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = FontWeight.Normal,
                         color = Slate300,
                         lineHeight = 18.sp
                     )
@@ -472,11 +457,11 @@ private fun ActiveReviewCard(
             }
 
             // 4-Button FSRS-6 Rating Bar
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "SEBERAPA MUDAH KARTU INI DIINGAT?",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    text = "Seberapa mudah kartu ini diingat?",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
                     color = Slate500
                 )
 
@@ -487,15 +472,17 @@ private fun ActiveReviewCard(
                     FsrsRatingButton(
                         label = "Again",
                         interval = previews[ReviewRating.AGAIN] ?: "10m",
-                        fill = PopCoral,
-                        textColor = Paper50,
+                        fill = PopCoral.copy(alpha = 0.14f),
+                        borderColor = PopCoral.copy(alpha = 0.35f),
+                        textColor = PopCoral,
                         modifier = Modifier.weight(1f),
                         onClick = { onRate(ReviewRating.AGAIN) }
                     )
                     FsrsRatingButton(
                         label = "Hard",
                         interval = previews[ReviewRating.HARD] ?: "1 hr",
-                        fill = Paper200,
+                        fill = Paper50,
+                        borderColor = Slate200,
                         textColor = Onyx800,
                         modifier = Modifier.weight(1f),
                         onClick = { onRate(ReviewRating.HARD) }
@@ -504,6 +491,7 @@ private fun ActiveReviewCard(
                         label = "Good",
                         interval = previews[ReviewRating.GOOD] ?: "3 hr",
                         fill = Volt500,
+                        borderColor = Volt500,
                         textColor = Onyx800,
                         modifier = Modifier.weight(1f),
                         onClick = { onRate(ReviewRating.GOOD) }
@@ -511,7 +499,8 @@ private fun ActiveReviewCard(
                     FsrsRatingButton(
                         label = "Easy",
                         interval = previews[ReviewRating.EASY] ?: "8 hr",
-                        fill = PopSky,
+                        fill = PopSky.copy(alpha = 0.15f),
+                        borderColor = PopSky.copy(alpha = 0.35f),
                         textColor = Onyx800,
                         modifier = Modifier.weight(1f),
                         onClick = { onRate(ReviewRating.EASY) }
@@ -527,30 +516,32 @@ private fun FsrsRatingButton(
     label: String,
     interval: String,
     fill: Color,
+    borderColor: Color,
     textColor: Color,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Column(
         modifier = modifier
-            .neoStickerCard(fill = fill, cornerRadius = 16.dp, shadow = NeoShadowSize.SMALL)
+            .background(fill, RoundedCornerShape(16.dp))
+            .border(1.dp, borderColor, RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
+            .padding(vertical = 13.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
         Text(
             text = label,
             fontSize = 12.sp,
-            fontWeight = FontWeight.Black,
+            fontWeight = FontWeight.Bold,
             color = textColor
         )
         Text(
             text = interval,
             fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
             fontFamily = FontFamily.Monospace,
-            color = textColor.copy(alpha = 0.85f)
+            color = textColor.copy(alpha = 0.8f)
         )
     }
 }
@@ -563,29 +554,29 @@ private fun EmptyOrFrozenReviewState(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .neoStickerCard(fill = Paper50, cornerRadius = 24.dp)
-            .padding(22.dp),
+            .neoStickerCard(fill = Paper50, cornerRadius = 24.dp, shadow = NeoShadowSize.SMALL)
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        MascotBatchimStack(size = 68.dp)
+        MascotBatchimStack(size = 64.dp)
 
         Text(
             text = if (freezeNewCards) "Kartu Baru Sedang Dibekukan" else "Semua Ulasan Sudah Selesai",
             fontSize = 19.sp,
-            fontWeight = FontWeight.Black,
+            fontWeight = FontWeight.Bold,
             color = Onyx800,
             textAlign = TextAlign.Center
         )
 
         Text(
             text = if (freezeNewCards) {
-                "Mode Anti-Backlog aktif dan belum ada kartu ulasan yang jatuh tempo hari ini. Matikan Freeze Baru di Beranda jika ingin menambah kartu baru."
+                "Mode Sibuk aktif dan belum ada kartu ulasan yang jatuh tempo hari ini. Matikan Freeze di Beranda jika ingin menambah kartu baru."
             } else {
                 "Antrean FSRS-6 sedang kosong. Lanjutkan latihan aktif lewat 4 mode belajar."
             },
             fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.Normal,
             color = Slate500,
             textAlign = TextAlign.Center,
             lineHeight = 18.sp
@@ -594,16 +585,16 @@ private fun EmptyOrFrozenReviewState(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .neoStickerPill(fill = Volt500)
+                .background(Volt500, CircleShape)
                 .clickable(onClick = onOpenStudyMode)
-                .padding(vertical = 12.dp),
+                .padding(vertical = 13.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = "Buka 4 Mode Belajar",
                 fontSize = 13.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = Onyx800
             )
             Spacer(modifier = Modifier.padding(start = 6.dp))
@@ -621,17 +612,17 @@ private fun CompletedReviewState(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .neoStickerCard(fill = Paper50, cornerRadius = 24.dp)
-            .padding(22.dp),
+            .neoStickerCard(fill = Paper50, cornerRadius = 24.dp, shadow = NeoShadowSize.SMALL)
+            .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        MascotSyllableBot(size = 72.dp)
+        MascotSyllableBot(size = 64.dp)
 
         Text(
             text = "Sesi FSRS-6 Selesai!",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Black,
+            fontSize = 21.sp,
+            fontWeight = FontWeight.Bold,
             color = Onyx800
         )
 
@@ -642,44 +633,44 @@ private fun CompletedReviewState(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .background(Onyx800, RoundedCornerShape(16.dp))
-                    .padding(vertical = 12.dp),
+                    .background(Paper100, RoundedCornerShape(16.dp))
+                    .border(1.dp, Slate200, RoundedCornerShape(16.dp))
+                    .padding(vertical = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
                     text = "$reviewedCount",
                     fontSize = 20.sp,
-                    fontWeight = FontWeight.Black,
-                    color = Volt400
+                    fontWeight = FontWeight.Bold,
+                    color = Onyx800
                 )
                 Text(
-                    text = "KARTU DIULAS",
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Slate300
+                    text = "Kartu Diulas",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Slate500
                 )
             }
 
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .background(Volt500, RoundedCornerShape(16.dp))
-                    .border(2.dp, Onyx800, RoundedCornerShape(16.dp))
-                    .padding(vertical = 12.dp),
+                    .background(Volt500.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+                    .padding(vertical = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
                     text = "+$earnedXp XP",
                     fontSize = 20.sp,
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.Bold,
                     color = Onyx800
                 )
                 Text(
-                    text = "BONUS REVIEW",
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.Bold,
+                    text = "Bonus Review",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium,
                     color = Onyx800.copy(alpha = 0.75f)
                 )
             }
@@ -690,23 +681,31 @@ private fun CompletedReviewState(
                 .fillMaxWidth()
                 .background(Onyx800, CircleShape)
                 .clickable(onClick = onClose)
-                .padding(vertical = 12.dp),
+                .padding(vertical = 13.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = "Kembali ke Beranda",
                 fontSize = 13.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = Paper50
             )
         }
     }
 }
 
-private fun stateBadgeColor(stateRaw: String): Color {
+private fun stateBadgeFillColor(stateRaw: String): Color {
+    return when (stateRaw) {
+        FSRSState.NEW.rawValue -> PopViolet.copy(alpha = 0.12f)
+        FSRSState.LEARNING.rawValue, FSRSState.RELEARNING.rawValue -> PopCoral.copy(alpha = 0.12f)
+        else -> Paper100
+    }
+}
+
+private fun stateBadgeTextColor(stateRaw: String): Color {
     return when (stateRaw) {
         FSRSState.NEW.rawValue -> PopViolet
         FSRSState.LEARNING.rawValue, FSRSState.RELEARNING.rawValue -> PopCoral
-        else -> Onyx800
+        else -> Slate500
     }
 }

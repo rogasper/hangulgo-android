@@ -63,5 +63,16 @@ class HangulEngineTest {
         assertEquals("aek", HangulEngine.romanize("ㅇ", "ㅐ", "ㄱ"))
         assertEquals("song", HangulEngine.romanize("ㅅ", "ㅗ", "ㅇ"))
         assertEquals("ga", HangulEngine.romanize("ㄱ", "ㅏ", ""))
+        assertEquals("kkwaek", HangulEngine.romanize("ㄲ", "ㅙ", "ㄳ"))
+    }
+
+    @Test
+    fun curriculumTables_cover100PercentOfModernHangul() {
+        assertEquals(HangulEngine.CHO.toSet(), HangulEngine.initialConsonants.map { it.glyph }.toSet())
+        assertEquals(HangulEngine.JUNG.toSet(), HangulEngine.vowels.map { it.glyph }.toSet())
+        assertEquals(HangulEngine.JONG.toSet(), HangulEngine.batchims.map { it.glyph }.toSet())
+        assertEquals(19, HangulEngine.initialConsonants.size)
+        assertEquals(21, HangulEngine.vowels.size)
+        assertEquals(28, HangulEngine.batchims.size)
     }
 }

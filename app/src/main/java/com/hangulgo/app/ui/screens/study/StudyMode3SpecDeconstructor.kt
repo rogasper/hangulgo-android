@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.hangulgo.app.data.seed.SpecSentenceSeed
 import com.hangulgo.app.ui.icons.HangulGoIcon
 import com.hangulgo.app.ui.icons.HangulGoIconKind
+import com.hangulgo.app.ui.theme.NeoShadowSize
 import com.hangulgo.app.ui.theme.Onyx800
 import com.hangulgo.app.ui.theme.Paper100
 import com.hangulgo.app.ui.theme.Paper200
@@ -49,7 +50,6 @@ import com.hangulgo.app.ui.theme.PopViolet
 import com.hangulgo.app.ui.theme.Slate200
 import com.hangulgo.app.ui.theme.Slate300
 import com.hangulgo.app.ui.theme.Slate500
-import com.hangulgo.app.ui.theme.Volt300
 import com.hangulgo.app.ui.theme.Volt400
 import com.hangulgo.app.ui.theme.Volt500
 import com.hangulgo.app.ui.theme.neoStickerCard
@@ -66,7 +66,7 @@ fun StudyMode3SpecDeconstructor(
 
     var specIdx by remember { mutableIntStateOf(0) }
     var chunkIdx by remember { mutableIntStateOf(1) }
-    var fadingStage by remember { mutableIntStateOf(1) } // 1: Worked Ex, 2: Cloze Fading, 3: Raw Spec
+    var fadingStage by remember { mutableIntStateOf(1) }
     var clozePicked by remember { mutableStateOf<String?>(null) }
     var rewardedClozeSpecs by remember { mutableStateOf<Set<String>>(emptySet()) }
 
@@ -77,9 +77,9 @@ fun StudyMode3SpecDeconstructor(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .neoStickerCard(fill = Paper50, cornerRadius = 24.dp)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .neoStickerCard(fill = Paper50, cornerRadius = 22.dp, shadow = NeoShadowSize.SMALL)
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Spec switcher + Coverage badge
         Row(
@@ -98,67 +98,62 @@ fun StudyMode3SpecDeconstructor(
                     Box(
                         modifier = Modifier
                             .background(if (active) Onyx800 else Paper100, CircleShape)
-                            .border(2.dp, Onyx800, CircleShape)
+                            .border(1.dp, if (active) Onyx800 else Slate200, CircleShape)
                             .clickable {
                                 specIdx = idx
                                 chunkIdx = 0
                                 clozePicked = null
                             }
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                            .padding(horizontal = 11.dp, vertical = 6.dp)
                     ) {
                         Text(
                             text = "Spec #${idx + 1}",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = if (active) Volt400 else Onyx800
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (active) Paper50 else Slate500
                         )
                     }
                 }
             }
 
-            Box(
+            Text(
+                text = "${spec.coveragePct}%",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
+                color = Onyx800,
                 modifier = Modifier
-                    .background(Volt500, CircleShape)
-                    .border(1.5.dp, Onyx800, CircleShape)
-                    .padding(horizontal = 9.dp, vertical = 5.dp)
-            ) {
-                Text(
-                    text = "Coverage ${spec.coveragePct}%",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontFamily = FontFamily.Monospace,
-                    color = Onyx800
-                )
-            }
+                    .background(Volt500.copy(alpha = 0.4f), CircleShape)
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
+            )
         }
 
         // 3-Stage Scaffolding Fading Toggle
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Paper200, CircleShape)
-                .border(1.5.dp, Onyx800, CircleShape)
+                .background(Paper100, CircleShape)
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            listOf(1 to "1. Worked Ex", 2 to "2. Cloze Fading", 3 to "3. Raw Spec").forEach { (stage, title) ->
+            listOf(1 to "Worked Ex", 2 to "Cloze Fading", 3 to "Raw Spec").forEach { (stage, title) ->
                 val active = fadingStage == stage
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .background(if (active) Onyx800 else Color.Transparent, CircleShape)
+                        .background(if (active) Paper50 else Color.Transparent, CircleShape)
                         .clickable {
                             fadingStage = stage
                             clozePicked = null
                         }
-                        .padding(vertical = 6.dp),
+                        .padding(vertical = 7.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = title,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = if (active) Volt400 else Onyx800
+                        fontSize = 10.sp,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                        color = if (active) Onyx800 else Slate500
                     )
                 }
             }
@@ -168,7 +163,7 @@ fun StudyMode3SpecDeconstructor(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Column(
                 modifier = Modifier.weight(1f),
@@ -176,14 +171,14 @@ fun StudyMode3SpecDeconstructor(
             ) {
                 Text(
                     text = spec.title,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
                     color = Onyx800
                 )
                 Text(
                     text = spec.endpoint,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Normal,
                     fontFamily = FontFamily.Monospace,
                     color = Slate500
                 )
@@ -191,16 +186,15 @@ fun StudyMode3SpecDeconstructor(
 
             Box(
                 modifier = Modifier
-                    .size(34.dp)
+                    .size(36.dp)
                     .background(Volt500, CircleShape)
-                    .border(2.dp, Onyx800, CircleShape)
                     .clickable {
                         val sentence = spec.chunks.joinToString(" ") { it.ko }
                         onSpeak(sentence, 0.92f, 1.0f, 0)
                     },
                 contentAlignment = Alignment.Center
             ) {
-                HangulGoIcon(kind = HangulGoIconKind.SPEAKER, size = 14.dp, tint = Onyx800)
+                HangulGoIcon(kind = HangulGoIconKind.SPEAKER, size = 15.dp, tint = Onyx800)
             }
         }
 
@@ -212,32 +206,32 @@ fun StudyMode3SpecDeconstructor(
             spec.chunks.forEachIndexed { idx, chunk ->
                 val selected = idx == safeChunkIdx
                 val isClozeBlank = fadingStage == 2 && idx == spec.clozeIdx
-                val displayKo = if (isClozeBlank) (clozePicked ?: "[ Pilih Partikel ]") else chunk.ko
+                val displayKo = if (isClozeBlank) (clozePicked ?: "[ Pilih ]") else chunk.ko
 
                 Column(
                     modifier = Modifier
-                        .background(roleColor(chunk.role, fadingStage), RoundedCornerShape(14.dp))
+                        .background(calmRoleColor(chunk.role, fadingStage), RoundedCornerShape(14.dp))
                         .border(
-                            width = if (selected) 3.dp else 2.dp,
-                            color = if (selected) PopViolet else Onyx800,
+                            width = if (selected) 2.dp else 1.dp,
+                            color = if (selected) Onyx800 else Slate200,
                             shape = RoundedCornerShape(14.dp)
                         )
                         .clickable { chunkIdx = idx }
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
                         text = displayKo,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Black,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
                         color = Onyx800
                     )
                     if (fadingStage != 3) {
                         Text(
-                            text = chunk.roleLabel.uppercase(),
-                            fontSize = 8.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Onyx800.copy(alpha = 0.85f)
+                            text = chunk.roleLabel,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Slate500
                         )
                     }
                 }
@@ -250,21 +244,21 @@ fun StudyMode3SpecDeconstructor(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Volt300.copy(alpha = 0.55f), RoundedCornerShape(16.dp))
-                    .border(2.dp, Onyx800, RoundedCornerShape(16.dp))
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .background(Paper100, RoundedCornerShape(16.dp))
+                    .border(1.dp, Slate200, RoundedCornerShape(16.dp))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "LENGKAPI PARTIKEL SINTAKSIS YANG TEPAT:",
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    text = "Pilih partikel sintaksis yang tepat:",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = Onyx800
                 )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     spec.clozeOptions.forEach { opt ->
                         val picked = clozePicked == opt
@@ -272,15 +266,20 @@ fun StudyMode3SpecDeconstructor(
                         val fill = when {
                             !picked -> Paper50
                             isRight -> Volt500
+                            else -> PopCoral.copy(alpha = 0.14f)
+                        }
+                        val borderColor = when {
+                            !picked -> Slate200
+                            isRight -> Volt500
                             else -> PopCoral
                         }
-                        val textColor = if (picked && !isRight) Paper50 else Onyx800
+                        val textColor = if (picked && !isRight) PopCoral else Onyx800
 
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .background(fill, RoundedCornerShape(12.dp))
-                                .border(2.dp, Onyx800, RoundedCornerShape(12.dp))
+                                .border(1.dp, borderColor, RoundedCornerShape(12.dp))
                                 .clickable {
                                     clozePicked = opt
                                     if (isRight && spec.id !in rewardedClozeSpecs) {
@@ -288,13 +287,13 @@ fun StudyMode3SpecDeconstructor(
                                         onEarnXp(25)
                                     }
                                 }
-                                .padding(vertical = 8.dp),
+                                .padding(vertical = 10.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = opt,
                                 fontSize = 13.sp,
-                                fontWeight = FontWeight.ExtraBold,
+                                fontWeight = FontWeight.Bold,
                                 color = textColor
                             )
                         }
@@ -303,13 +302,13 @@ fun StudyMode3SpecDeconstructor(
             }
         }
 
-        // Dark Inspector Panel
+        // Inspector Panel
         if (activeChunk != null) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Onyx800, RoundedCornerShape(18.dp))
-                    .padding(14.dp),
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(
@@ -317,54 +316,48 @@ fun StudyMode3SpecDeconstructor(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .background(Volt500, RoundedCornerShape(5.dp))
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = activeChunk.roleLabel,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Onyx800
-                        )
-                    }
+                    Text(
+                        text = activeChunk.roleLabel,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Volt400
+                    )
 
                     PeekableRomanizationText(
                         text = "[${activeChunk.rom}]",
                         noRomanizationActive = noRomanizationActive,
                         style = TextStyle(
                             fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Medium,
                             fontSize = 11.sp
                         ),
-                        color = PopSky
+                        color = Slate300
                     )
                 }
 
                 Text(
                     text = activeChunk.ko,
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Black,
-                    color = Volt400
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Paper50
                 )
 
                 Text(
                     text = activeChunk.meaningId,
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Paper50
+                    fontWeight = FontWeight.Medium,
+                    color = Volt400
                 )
 
-                HorizontalDivider(color = Paper50.copy(alpha = 0.15f))
+                HorizontalDivider(color = Paper50.copy(alpha = 0.14f))
 
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(
                         text = buildAnnotatedString {
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = Volt400)) {
-                                append("Partikel / Tata Bahasa: ")
+                            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = Paper50)) {
+                                append("Tata Bahasa: ")
                             }
-                            withStyle(SpanStyle(fontWeight = FontWeight.Medium, color = Slate300)) {
+                            withStyle(SpanStyle(fontWeight = FontWeight.Normal, color = Slate300)) {
                                 append(activeChunk.particleRule)
                             }
                         },
@@ -373,10 +366,10 @@ fun StudyMode3SpecDeconstructor(
                     )
                     Text(
                         text = buildAnnotatedString {
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = PopSky)) {
-                                append("Aturan Batchim: ")
+                            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = Paper50)) {
+                                append("Batchim: ")
                             }
-                            withStyle(SpanStyle(fontWeight = FontWeight.Medium, color = Slate300)) {
+                            withStyle(SpanStyle(fontWeight = FontWeight.Normal, color = Slate300)) {
                                 append(activeChunk.batchimNote)
                             }
                         },
@@ -392,31 +385,31 @@ fun StudyMode3SpecDeconstructor(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Paper100, RoundedCornerShape(14.dp))
-                .border(1.dp, Slate200, RoundedCornerShape(14.dp))
-                .padding(12.dp)
+                .border(1.dp, Paper200, RoundedCornerShape(14.dp))
+                .padding(13.dp)
         ) {
             Text(
                 text = buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = Onyx800)) {
-                        append("Terjemahan Kalimat: ")
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = Onyx800)) {
+                        append("Terjemahan: ")
                     }
-                    withStyle(SpanStyle(fontWeight = FontWeight.Medium, color = Onyx800)) {
+                    withStyle(SpanStyle(fontWeight = FontWeight.Normal, color = Slate500)) {
                         append(spec.translationId)
                     }
                 },
-                fontSize = 11.sp,
-                lineHeight = 16.sp
+                fontSize = 12.sp,
+                lineHeight = 18.sp
             )
         }
     }
 }
 
-private fun roleColor(role: String, fadingStage: Int): Color {
+private fun calmRoleColor(role: String, fadingStage: Int): Color {
     if (fadingStage == 3) return Paper100
     return when (role) {
-        "topic" -> PopSky.copy(alpha = 0.25f)
-        "object" -> PopViolet.copy(alpha = 0.22f)
-        "condition" -> Volt400
-        else -> PopCoral.copy(alpha = 0.25f)
+        "topic" -> PopSky.copy(alpha = 0.12f)
+        "object" -> PopViolet.copy(alpha = 0.10f)
+        "condition" -> Volt500.copy(alpha = 0.30f)
+        else -> PopCoral.copy(alpha = 0.10f)
     }
 }

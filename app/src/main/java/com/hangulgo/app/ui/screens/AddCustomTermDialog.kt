@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -56,13 +57,13 @@ import com.hangulgo.app.ui.theme.Paper100
 import com.hangulgo.app.ui.theme.Paper200
 import com.hangulgo.app.ui.theme.Paper50
 import com.hangulgo.app.ui.theme.PopCoral
+import com.hangulgo.app.ui.theme.Slate200
 import com.hangulgo.app.ui.theme.Slate300
 import com.hangulgo.app.ui.theme.Slate400
 import com.hangulgo.app.ui.theme.Slate500
 import com.hangulgo.app.ui.theme.Volt400
 import com.hangulgo.app.ui.theme.Volt500
 import com.hangulgo.app.ui.theme.neoStickerCard
-import com.hangulgo.app.ui.theme.neoStickerPill
 import com.hangulgo.app.ui.viewmodel.CustomTermDraft
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -73,7 +74,7 @@ fun AddCustomTermDialog(
     onSaveTerm: (CustomTermDraft) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) } // 0: + Istilah Baru, 1: Import Spec
+    var selectedTab by remember { mutableIntStateOf(0) }
     var hangul by remember { mutableStateOf("") }
     var meaningId by remember { mutableStateOf("") }
     var romanization by remember { mutableStateOf("") }
@@ -98,65 +99,59 @@ fun AddCustomTermDialog(
                 .background(Paper100)
                 .navigationBarsPadding()
         ) {
-            // Header
+            // Calm White Header
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Volt500)
+                    .background(Paper50)
                     .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = "GLOSSARY & SPEC IMPORTER",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Onyx800.copy(alpha = 0.75f)
-                    )
-                    Text(
                         text = "Tambah Istilah / Cek Spec",
                         fontSize = 18.sp,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         color = Onyx800
+                    )
+                    Text(
+                        text = "Perkaya glossary atau analisis teks spec Korea",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = Slate500
                     )
                 }
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .background(Onyx800, CircleShape)
+                        .background(Paper100, CircleShape)
                         .clickable(onClick = onDismiss),
                     contentAlignment = Alignment.Center
                 ) {
-                    HangulGoIcon(kind = HangulGoIconKind.CLOSE, size = 15.dp, tint = Paper50)
+                    HangulGoIcon(kind = HangulGoIconKind.CLOSE, size = 15.dp, tint = Onyx800)
                 }
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(2.dp)
-                    .background(Onyx800)
-            )
+            HorizontalDivider(color = Slate200)
 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Segmented tab bar
+                // Clean segmented tab bar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(Paper200, CircleShape)
-                        .border(1.5.dp, Onyx800, CircleShape)
                         .padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     DialogTabPill(
-                        title = "+ Istilah Baru",
+                        title = "Istilah Baru",
                         active = selectedTab == 0,
                         modifier = Modifier.weight(1f),
                         onClick = { selectedTab = 0 }
@@ -176,18 +171,18 @@ fun AddCustomTermDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .neoStickerCard(fill = Paper50, cornerRadius = 22.dp)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                            .neoStickerCard(fill = Paper50, cornerRadius = 20.dp, shadow = NeoShadowSize.SMALL)
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        NeoFormField(
-                            title = "HANGUL (WAJIB)",
+                        CalmFormField(
+                            title = "Hangul (wajib)",
                             placeholder = "Contoh: 환급액",
                             value = hangul,
                             onValueChange = { hangul = it }
                         )
-                        NeoFormField(
-                            title = "ARTI INDONESIA (WAJIB)",
+                        CalmFormField(
+                            title = "Arti Indonesia (wajib)",
                             placeholder = "Contoh: Nominal pengembalian dana",
                             value = meaningId,
                             onValueChange = { meaningId = it }
@@ -197,15 +192,15 @@ fun AddCustomTermDialog(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            NeoFormField(
-                                title = "ROMANISASI",
+                            CalmFormField(
+                                title = "Romanisasi",
                                 placeholder = "Opsional",
                                 value = romanization,
                                 onValueChange = { romanization = it },
                                 modifier = Modifier.weight(1f)
                             )
-                            NeoFormField(
-                                title = "TERUCAP",
+                            CalmFormField(
+                                title = "Terucap",
                                 placeholder = "Default = Hangul",
                                 value = spokenHangul,
                                 onValueChange = { spokenHangul = it },
@@ -213,12 +208,11 @@ fun AddCustomTermDialog(
                             )
                         }
 
-                        // Domain block selector
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
-                                text = "DOMAIN BLOCK",
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.ExtraBold,
+                                text = "Domain",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
                                 color = Slate500
                             )
                             Row(
@@ -231,66 +225,60 @@ fun AddCustomTermDialog(
                                     val active = selectedDomainTag == domain.tagKey
                                     Box(
                                         modifier = Modifier
-                                            .neoStickerPill(
-                                                fill = if (active) Volt500 else Paper50,
-                                                borderColor = Onyx800,
-                                                borderWidth = 2.dp,
-                                                shadow = null
-                                            )
+                                            .background(if (active) Onyx800 else Paper100, CircleShape)
+                                            .border(1.dp, if (active) Onyx800 else Slate200, CircleShape)
                                             .clickable { selectedDomainTag = domain.tagKey }
-                                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                                            .padding(horizontal = 12.dp, vertical = 6.dp)
                                     ) {
                                         Text(
-                                            text = domain.chipLabel,
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = Onyx800
+                                            text = domain.chipLabel.removePrefix("#"),
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (active) Paper50 else Slate500
                                         )
                                     }
                                 }
                             }
                         }
 
-                        // Auto batchim preview
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(Onyx800, RoundedCornerShape(14.dp))
+                                .background(Paper100, RoundedCornerShape(14.dp))
+                                .border(1.dp, Slate200, RoundedCornerShape(14.dp))
                                 .padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = "ANALISIS BATCHIM OTOMATIS",
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Volt400
+                                text = "Analisis Batchim Otomatis",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Slate500
                             )
                             Text(
                                 text = breakdown,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Paper50
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Onyx800
                             )
                         }
 
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 4.dp),
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
                                 text = "Masukkan ke antrean FSRS-6",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
                                 color = Onyx800
                             )
                             Switch(
                                 checked = addToSrsDeck,
                                 onCheckedChange = { addToSrsDeck = it },
                                 colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Volt500,
+                                    checkedThumbColor = Paper50,
                                     checkedTrackColor = Onyx800,
                                     uncheckedThumbColor = Paper50,
                                     uncheckedTrackColor = Slate300
@@ -301,12 +289,7 @@ fun AddCustomTermDialog(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .neoStickerPill(
-                                    fill = if (canSave) Volt500 else Paper200,
-                                    borderColor = if (canSave) Onyx800 else Slate300,
-                                    borderWidth = 2.dp,
-                                    shadow = if (canSave) NeoShadowSize.SMALL else null
-                                )
+                                .background(if (canSave) Volt500 else Paper200, CircleShape)
                                 .clickable(enabled = canSave) {
                                     val cleanHangul = hangul.trim()
                                     val cleanMeaning = meaningId.trim()
@@ -325,25 +308,24 @@ fun AddCustomTermDialog(
                                         )
                                     )
                                 }
-                                .padding(vertical = 12.dp),
+                                .padding(vertical = 13.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = "Simpan ke Glossary",
                                 fontSize = 13.sp,
-                                fontWeight = FontWeight.Black,
+                                fontWeight = FontWeight.Bold,
                                 color = if (canSave) Onyx800 else Slate400
                             )
                         }
                     }
                 } else {
-                    // Tab 1: Import Spec & Lexical Coverage Meter
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .neoStickerCard(fill = Paper50, cornerRadius = 22.dp)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                            .neoStickerCard(fill = Paper50, cornerRadius = 20.dp, shadow = NeoShadowSize.SMALL)
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -351,27 +333,24 @@ fun AddCustomTermDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "TEMPEL TEKS SPEC KOREA",
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Slate500
+                                text = "Tempel teks spec Korea",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Onyx800
                             )
-                            Box(
+                            Text(
+                                text = "Isi contoh",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Slate500,
                                 modifier = Modifier
-                                    .background(Volt500, CircleShape)
-                                    .border(1.dp, Onyx800, CircleShape)
+                                    .background(Paper100, CircleShape)
+                                    .border(1.dp, Slate200, CircleShape)
                                     .clickable {
                                         specInput = "송금 요청 시 계좌 잔액과 한도를 확인함. 중복 요청은 오류로 반환됨."
                                     }
-                                    .padding(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
-                                Text(
-                                    text = "Contoh Spec",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Onyx800
-                                )
-                            }
+                                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                            )
                         }
 
                         Box(
@@ -379,14 +358,14 @@ fun AddCustomTermDialog(
                                 .fillMaxWidth()
                                 .heightIn(min = 110.dp)
                                 .background(Paper100, RoundedCornerShape(14.dp))
-                                .border(2.dp, Onyx800, RoundedCornerShape(14.dp))
+                                .border(1.dp, Slate200, RoundedCornerShape(14.dp))
                                 .padding(12.dp)
                         ) {
                             if (specInput.isEmpty()) {
                                 Text(
                                     text = "Tempel teks API spec atau dokumen teknis Korea di sini...",
                                     fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium,
+                                    fontWeight = FontWeight.Normal,
                                     color = Slate400
                                 )
                             }
@@ -395,21 +374,20 @@ fun AddCustomTermDialog(
                                 onValueChange = { specInput = it },
                                 textStyle = TextStyle(
                                     fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
+                                    fontWeight = FontWeight.Medium,
                                     color = Onyx800,
-                                    lineHeight = 19.sp
+                                    lineHeight = 20.sp
                                 ),
                                 cursorBrush = SolidColor(Onyx800),
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
 
-                        // Coverage Meter Card
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .background(Onyx800, RoundedCornerShape(16.dp))
-                                .padding(12.dp),
+                                .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(
@@ -418,24 +396,24 @@ fun AddCustomTermDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "LEXICAL COVERAGE METER",
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Volt400
+                                    text = "Lexical Coverage",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Slate300
                                 )
                                 Text(
-                                    text = "${coverageReport.coveragePct}% (Target 95%–98%)",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    text = "${coverageReport.coveragePct}%",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
                                     fontFamily = FontFamily.Monospace,
-                                    color = Paper50
+                                    color = if (coverageReport.coveragePct >= 95) Volt400 else Paper50
                                 )
                             }
 
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(10.dp)
+                                    .height(6.dp)
                                     .clip(CircleShape)
                                     .background(Paper50.copy(alpha = 0.15f))
                             ) {
@@ -451,18 +429,18 @@ fun AddCustomTermDialog(
 
                             Text(
                                 text = "${coverageReport.knownTokens.size} dikenal · ${coverageReport.unknownTokens.size} belum ada di Glossary",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Medium,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Normal,
                                 color = Slate300
                             )
                         }
 
                         if (coverageReport.unknownTokens.isNotEmpty()) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
-                                    text = "KATA BELUM DIKENAL (KETUK UNTUK TAMBAH)",
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    text = "Belum dikenal (ketuk untuk tambah)",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = PopCoral
                                 )
                                 FlowRow(
@@ -472,19 +450,19 @@ fun AddCustomTermDialog(
                                     coverageReport.unknownTokens.forEach { token ->
                                         Box(
                                             modifier = Modifier
-                                                .background(PopCoral, CircleShape)
-                                                .border(1.5.dp, Onyx800, CircleShape)
+                                                .background(PopCoral.copy(alpha = 0.12f), CircleShape)
+                                                .border(1.dp, PopCoral.copy(alpha = 0.35f), CircleShape)
                                                 .clickable {
                                                     hangul = HangulSpecAnalyzer.normalizeToken(token)
                                                     selectedTab = 0
                                                 }
-                                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                                .padding(horizontal = 11.dp, vertical = 6.dp)
                                         ) {
                                             Text(
                                                 text = "+ $token",
                                                 fontSize = 11.sp,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = Paper50
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = PopCoral
                                             )
                                         }
                                     }
@@ -493,11 +471,11 @@ fun AddCustomTermDialog(
                         }
 
                         if (coverageReport.knownTokens.isNotEmpty()) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
-                                    text = "SUDAH DIKENAL",
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    text = "Sudah dikenal",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = Slate500
                                 )
                                 FlowRow(
@@ -507,14 +485,13 @@ fun AddCustomTermDialog(
                                     coverageReport.knownTokens.forEach { token ->
                                         Box(
                                             modifier = Modifier
-                                                .background(Volt400, CircleShape)
-                                                .border(1.dp, Onyx800, CircleShape)
-                                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                                .background(Volt500.copy(alpha = 0.35f), CircleShape)
+                                                .padding(horizontal = 11.dp, vertical = 6.dp)
                                         ) {
                                             Text(
                                                 text = token,
                                                 fontSize = 11.sp,
-                                                fontWeight = FontWeight.ExtraBold,
+                                                fontWeight = FontWeight.SemiBold,
                                                 color = Onyx800
                                             )
                                         }
@@ -540,7 +517,7 @@ private fun DialogTabPill(
 ) {
     Box(
         modifier = modifier
-            .background(if (active) Onyx800 else Color.Transparent, CircleShape)
+            .background(if (active) Paper50 else Color.Transparent, CircleShape)
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp),
         contentAlignment = Alignment.Center
@@ -548,14 +525,14 @@ private fun DialogTabPill(
         Text(
             text = title,
             fontSize = 12.sp,
-            fontWeight = FontWeight.ExtraBold,
-            color = if (active) Volt400 else Onyx800
+            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+            color = if (active) Onyx800 else Slate500
         )
     }
 }
 
 @Composable
-private fun NeoFormField(
+private fun CalmFormField(
     title: String,
     placeholder: String,
     value: String,
@@ -564,26 +541,26 @@ private fun NeoFormField(
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         Text(
             text = title,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.ExtraBold,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
             color = Slate500
         )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Paper100, RoundedCornerShape(12.dp))
-                .border(1.5.dp, Onyx800, RoundedCornerShape(12.dp))
-                .padding(horizontal = 12.dp, vertical = 10.dp)
+                .border(1.dp, Slate200, RoundedCornerShape(12.dp))
+                .padding(horizontal = 12.dp, vertical = 11.dp)
         ) {
             if (value.isEmpty()) {
                 Text(
                     text = placeholder,
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.Normal,
                     color = Slate400
                 )
             }
@@ -593,7 +570,7 @@ private fun NeoFormField(
                 singleLine = true,
                 textStyle = TextStyle(
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     color = Onyx800
                 ),
                 cursorBrush = SolidColor(Onyx800),
