@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Monochrome "한" silhouette for Android 13+ themed icons -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M43,32 H51 V37 H43 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M35,39 H59 V44 H35 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.6"
+        android:pathData="M47,47 A6.8,6.8 0 1,1 46.99,47 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M64,32 H69.5 V60 H64 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M69,43.5 H76.5 V48.5 H69 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M39,60 H44.5 V70 H71 V75.5 H39 Z" />
+</vector>

@@ -22,6 +22,9 @@ interface VocabCardDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(card: VocabCardEntity)
+
+    @Query("DELETE FROM vocab_cards")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -37,6 +40,9 @@ interface MasteryMetricDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(metric: MasteryMetricEntity)
+
+    @Query("DELETE FROM mastery_metrics")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -52,6 +58,27 @@ interface DailyTaskDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(task: DailyTaskEntity)
+
+    @Query("DELETE FROM daily_tasks")
+    suspend fun deleteAll()
+}
+
+@Dao
+interface WritingProgressDao {
+    @Query("SELECT * FROM writing_progress")
+    fun observeAll(): Flow<List<WritingProgressEntity>>
+
+    @Query("SELECT * FROM writing_progress WHERE glyph = :glyph LIMIT 1")
+    suspend fun getByGlyph(glyph: String): WritingProgressEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(progress: WritingProgressEntity)
+
+    @Query("DELETE FROM writing_progress WHERE glyph = :glyph")
+    suspend fun deleteByGlyph(glyph: String)
+
+    @Query("DELETE FROM writing_progress")
+    suspend fun deleteAll()
 }
 
 @Dao

@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hangulgo.app.data.local.WritingProgressEntity
 import com.hangulgo.app.data.seed.SeedPayload
 import com.hangulgo.app.ui.icons.HangulGoIcon
 import com.hangulgo.app.ui.icons.HangulGoIconKind
@@ -52,6 +53,7 @@ private val studyModes = listOf(
 fun StudySessionOverlay(
     activeMode: Int,
     payload: SeedPayload?,
+    writingProgress: Map<String, WritingProgressEntity>,
     xp: Int,
     isSpeaking: Boolean,
     noRomanizationActive: Boolean,
@@ -61,6 +63,8 @@ fun StudySessionOverlay(
     onSpeak: (text: String, rate: Float, pitch: Float, voiceIndex: Int) -> Unit,
     onEarnXp: (Int) -> Unit,
     onRecordMastery: (glyph: String, isCorrect: Boolean) -> Unit,
+    onRecordWritingStep: (glyph: String) -> Unit,
+    onResetWritingGlyph: (glyph: String) -> Unit,
     onReviewWordWithFsrs: (String) -> Unit
 ) {
     Column(
@@ -207,10 +211,13 @@ fun StudySessionOverlay(
                 1 -> StudyMode1Syllable(
                     isSpeaking = isSpeaking,
                     soundShiftCards = payload?.soundShiftCards.orEmpty(),
+                    writingProgress = writingProgress,
                     noRomanizationActive = noRomanizationActive,
                     onSpeak = onSpeak,
                     onEarnXp = onEarnXp,
-                    onRecordMastery = onRecordMastery
+                    onRecordMastery = onRecordMastery,
+                    onRecordWritingStep = onRecordWritingStep,
+                    onResetWritingGlyph = onResetWritingGlyph
                 )
 
                 2 -> StudyMode2EarDrill(

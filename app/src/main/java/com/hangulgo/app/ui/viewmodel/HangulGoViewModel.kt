@@ -6,6 +6,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.hangulgo.app.core.fsrs.FSRS6Scheduler
 import com.hangulgo.app.core.fsrs.FSRSQueueItem
+import com.hangulgo.app.core.fsrs.ReviewRating
+import com.hangulgo.app.core.notification.FsrsReminderScheduler
 import com.hangulgo.app.core.tts.KoreanTTSService
 import com.hangulgo.app.core.widget.HangulGoWidgetSnapshot
 import com.hangulgo.app.core.widget.WidgetDeepLink
@@ -15,21 +17,22 @@ import com.hangulgo.app.data.local.HangulGoDatabase
 import com.hangulgo.app.data.local.MasteryMetricEntity
 import com.hangulgo.app.data.local.UserProfileEntity
 import com.hangulgo.app.data.local.VocabCardEntity
+import com.hangulgo.app.data.local.WritingProgressEntity
 import com.hangulgo.app.data.seed.SeedPayload
 import com.hangulgo.app.data.seed.SeedRepository
 import com.hangulgo.app.widget.HangulGoWidget
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
-import com.hangulgo.app.core.fsrs.ReviewRating
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
-
+import kotlin.math.roundToInt
 
 enum class AppTab {
     BERANDA,
@@ -61,6 +64,7 @@ data class HangulGoUiState(
     val cards: List<VocabCardEntity> = emptyList(),
     val metrics: List<MasteryMetricEntity> = emptyList(),
     val tasks: List<DailyTaskEntity> = emptyList(),
+    val writingProgress: Map<String, WritingProgressEntity> = emptyMap(),
     val profile: UserProfileEntity = UserProfileEntity(),
     val isSpeaking: Boolean = false,
     val audioBannerText: String? = null
@@ -71,6 +75,9 @@ data class HangulGoUiState(
         } else {
             metrics.map { it.accuracyPct }.average().roundToInt()
         }
+
+    val masteredWritingCount: Int
+        get() = writingProgress.values.count { it.repCount >= 3 }
 
     val noRomanizationActive: Boolean
         get() = profile.isNoRomanizationActive(averageMasteryPct)
@@ -93,7 +100,10 @@ data class HangulGoUiState(
         val query = searchQuery.trim().lowercase()
         return cards.filter { card ->
             val matchDomain = activeDomainTag == "ALL" || card.tagKey == activeDomainTag
-            val matchQuery = query.isEmpty() || card.hangul.lowercase().contains(query) || card.romanization.lowercase().contains(query) || card.meaningId.lowercase().contains(query)
+            val matchQuery = query.isEmpty() ||
+                card.hangul.lowercase().contains(query) ||
+                card.romanization.lowercase().contains(query) ||
+                card.meaningId.lowercase().contains(query)
             matchDomain && matchQuery
         }
     }
@@ -114,8 +124,12 @@ class HangulGoViewModel(application: Application) : AndroidViewModel(application
     init {
         viewModelScope.launch {
             runCatching { SeedRepository.seedIfNeeded(application, db) }
-                .onSuccess { payload ->  _uiState.update { it.copy(seedPayload = payload, seedErrorMessage = null) } }
-                .onFailure { error -> _uiState.update { it.copy(seedErrorMessage = error.localizedMessage ?: "Gagal memuat seed data") } }
+                .onSuccess { payload ->
+                    _uiState.update { it.copy(seedPayload = payload, seedErrorMessage = null) }
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(seedErrorMessage = error.localizedMessage ?: "Gagal memuat seed data") }
+                }
         }
 
         viewModelScope.launch {
@@ -133,7 +147,15 @@ class HangulGoViewModel(application: Application) : AndroidViewModel(application
         }
 
         viewModelScope.launch {
-            db.dailyTaskDao().observeAll().collect { list -> _uiState.update { it.copy(tasks = list) } }
+            db.dailyTaskDao().observeAll().collect { list ->
+                _uiState.update { it.copy(tasks = list) }
+            }
+        }
+
+        viewModelScope.launch {
+            db.writingProgressDao().observeAll().collect { list ->
+                _uiState.update { it.copy(writingProgress = list.associateBy { item -> item.glyph }) }
+            }
         }
 
         viewModelScope.launch {
@@ -144,11 +166,13 @@ class HangulGoViewModel(application: Application) : AndroidViewModel(application
                 }
             }
         }
+
         viewModelScope.launch {
             tts.isSpeaking.collect { speaking ->
                 _uiState.update { it.copy(isSpeaking = speaking) }
             }
         }
+
         viewModelScope.launch {
             tts.lastBannerText.collect { banner ->
                 _uiState.update { it.copy(audioBannerText = banner) }
@@ -195,33 +219,6 @@ class HangulGoViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    private fun syncWidgetSnapshot() {
-        val state = _uiState.value
-        if (state.cards.isEmpty()) return
-        val due = state.dueCards(scheduler)
-        val featured = due.firstOrNull() ?: state.cards.firstOrNull()
-        val fallback = WidgetSnapshotStore.fallbackSnapshot()
-        val snapshot = HangulGoWidgetSnapshot(
-            hangul = featured?.hangul ?: fallback.hangul,
-            spokenHangul = featured?.spokenHangul ?: fallback.spokenHangul,
-            romanization = featured?.romanization ?: fallback.romanization,
-            meaningId = featured?.meaningId ?: fallback.meaningId,
-            batchimBreakdown = featured?.batchimBreakdown ?: fallback.batchimBreakdown,
-            tagKey = featured?.tagKey ?: fallback.tagKey,
-            dueCount = due.size,
-            streakDays = state.profile.streakDays,
-            averageMasteryPct = state.averageMasteryPct,
-            noRomanizationActive = state.noRomanizationActive,
-            freezeNewCards = state.profile.freezeNewCards,
-            updatedAtEpochSec = System.currentTimeMillis() / 1000L
-        )
-        val appContext = getApplication<Application>()
-        WidgetSnapshotStore.save(appContext, snapshot)
-        viewModelScope.launch {
-            runCatching { HangulGoWidget().updateAll(appContext) }
-        }
-    }
-
     fun setActiveDomainTag(tag: String) {
         _uiState.update { it.copy(activeDomainTag = tag) }
     }
@@ -244,10 +241,107 @@ class HangulGoViewModel(application: Application) : AndroidViewModel(application
 
     private suspend fun ensureProfile(): UserProfileEntity {
         val existing = db.userProfileDao().getProfile()
-        if(existing != null) return existing
+        if (existing != null) return existing
         val created = UserProfileEntity()
         db.userProfileDao().upsert(created)
         return created
+    }
+
+    fun updateDisplayName(name: String) {
+        val clean = name.trim().ifEmpty { "Learner" }
+        viewModelScope.launch {
+            val user = ensureProfile()
+            db.userProfileDao().upsert(user.copy(displayName = clean))
+        }
+    }
+
+    fun setReminder(enabled: Boolean, hour: Int? = null, minute: Int? = null) {
+        viewModelScope.launch {
+            val user = ensureProfile()
+            val targetHour = (hour ?: user.reminderHour).coerceIn(0, 23)
+            val targetMinute = (minute ?: user.reminderMinute).coerceIn(0, 59)
+            db.userProfileDao().upsert(
+                user.copy(
+                    reminderEnabled = enabled,
+                    reminderHour = targetHour,
+                    reminderMinute = targetMinute
+                )
+            )
+            val appContext = getApplication<Application>()
+            if (enabled) {
+                FsrsReminderScheduler.scheduleDaily(appContext, targetHour, targetMinute)
+            } else {
+                FsrsReminderScheduler.cancel(appContext)
+            }
+        }
+    }
+
+    fun sendTestReminderNotification() {
+        val state = _uiState.value
+        val due = state.dueCards(scheduler)
+        FsrsReminderScheduler.showDueNotification(
+            context = getApplication(),
+            dueCount = due.size.coerceAtLeast(1),
+            topWord = due.firstOrNull()?.hangul ?: state.cards.firstOrNull()?.hangul
+        )
+    }
+
+    fun recordWritingStep(glyph: String) {
+        viewModelScope.launch {
+            val existing = db.writingProgressDao().getByGlyph(glyph)
+            val currentReps = (existing?.repCount ?: 0).coerceIn(0, 3)
+            val nextReps = (currentReps + 1).coerceAtMost(3)
+            val alreadyRewarded = existing?.rewarded == true
+            val shouldReward = nextReps == 3 && !alreadyRewarded
+
+            db.writingProgressDao().upsert(
+                WritingProgressEntity(
+                    glyph = glyph,
+                    repCount = nextReps,
+                    rewarded = alreadyRewarded || shouldReward
+                )
+            )
+
+            if (shouldReward) {
+                earnXp(15)
+            }
+        }
+    }
+
+    fun resetWritingGlyph(glyph: String) {
+        viewModelScope.launch {
+            val existing = db.writingProgressDao().getByGlyph(glyph)
+            if (existing != null) {
+                db.writingProgressDao().upsert(existing.copy(repCount = 0))
+            }
+        }
+    }
+
+    fun resetAllProgress() {
+        viewModelScope.launch {
+            val appContext = getApplication<Application>()
+            withContext(Dispatchers.IO) {
+                val existing = ensureProfile()
+                db.vocabCardDao().deleteAll()
+                db.masteryMetricDao().deleteAll()
+                db.dailyTaskDao().deleteAll()
+                db.writingProgressDao().deleteAll()
+
+                // Preserve learner's displayName and notification preference; reset XP, streak & learning progress
+                db.userProfileDao().upsert(
+                    existing.copy(
+                        xp = 0,
+                        streakDays = 0,
+                        lastStudyTimestamp = 0L,
+                        freezeNewCards = false,
+                        manualNoRomanizationOverride = null
+                    )
+                )
+            }
+            val payload = SeedRepository.seedIfNeeded(appContext, db)
+            _uiState.update { it.copy(seedPayload = payload, activeDomainTag = "ALL", searchQuery = "") }
+            syncWidgetSnapshot()
+        }
     }
 
     fun toggleNoRomanization() {
@@ -309,7 +403,7 @@ class HangulGoViewModel(application: Application) : AndroidViewModel(application
                 val lastDate: LocalDate = Instant.ofEpochSecond(user.lastStudyTimestamp).atZone(zone).toLocalDate()
                 if (lastDate != today) user.streakDays + 1 else user.streakDays
             } else {
-                user.streakDays
+                maxOf(1, user.streakDays)
             }
 
             db.userProfileDao().upsert(
@@ -373,6 +467,33 @@ class HangulGoViewModel(application: Application) : AndroidViewModel(application
                 sortOrder = _uiState.value.cards.size
             )
             db.vocabCardDao().upsert(entity)
+        }
+    }
+
+    private fun syncWidgetSnapshot() {
+        val state = _uiState.value
+        if (state.cards.isEmpty()) return
+        val due = state.dueCards(scheduler)
+        val featured = due.firstOrNull() ?: state.cards.firstOrNull()
+        val fallback = WidgetSnapshotStore.fallbackSnapshot()
+        val snapshot = HangulGoWidgetSnapshot(
+            hangul = featured?.hangul ?: fallback.hangul,
+            spokenHangul = featured?.spokenHangul ?: fallback.spokenHangul,
+            romanization = featured?.romanization ?: fallback.romanization,
+            meaningId = featured?.meaningId ?: fallback.meaningId,
+            batchimBreakdown = featured?.batchimBreakdown ?: fallback.batchimBreakdown,
+            tagKey = featured?.tagKey ?: fallback.tagKey,
+            dueCount = due.size,
+            streakDays = state.profile.streakDays,
+            averageMasteryPct = state.averageMasteryPct,
+            noRomanizationActive = state.noRomanizationActive,
+            freezeNewCards = state.profile.freezeNewCards,
+            updatedAtEpochSec = System.currentTimeMillis() / 1000L
+        )
+        val appContext = getApplication<Application>()
+        WidgetSnapshotStore.save(appContext, snapshot)
+        viewModelScope.launch {
+            runCatching { HangulGoWidget().updateAll(appContext) }
         }
     }
 

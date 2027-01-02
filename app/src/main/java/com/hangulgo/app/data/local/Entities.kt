@@ -79,14 +79,25 @@ data class DailyTaskEntity(
     val sortOrder: Int
 )
 
+@Entity(tableName = "writing_progress")
+data class WritingProgressEntity(
+    @PrimaryKey val glyph: String,
+    val repCount: Int = 0,
+    val rewarded: Boolean = false
+)
+
 @Entity(tableName = "user_profile")
 data class UserProfileEntity(
     @PrimaryKey val profileKey: String = "default",
+    val displayName: String = "Learner",
     val xp: Int = 480,
     val streakDays: Int = 14,
     val lastStudyTimestamp: Long = 0L,
     val freezeNewCards: Boolean = false,
-    val manualNoRomanizationOverride: Boolean? = null
+    val manualNoRomanizationOverride: Boolean? = null,
+    val reminderEnabled: Boolean = false,
+    val reminderHour: Int = 19,
+    val reminderMinute: Int = 0
 ) {
     /**
      * Automatic mastery threshold >= 85% unless manually overridden by the learner.

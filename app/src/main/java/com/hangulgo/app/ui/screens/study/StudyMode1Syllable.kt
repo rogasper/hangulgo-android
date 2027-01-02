@@ -1,5 +1,10 @@
 package com.hangulgo.app.ui.screens.study
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -55,6 +60,7 @@ import com.hangulgo.app.core.hangul.HangulStrokeGuide
 import com.hangulgo.app.core.hangul.StrokeEvalResult
 import com.hangulgo.app.core.hangul.VowelGroup
 import com.hangulgo.app.core.hangul.VowelLayoutType
+import com.hangulgo.app.data.local.WritingProgressEntity
 import com.hangulgo.app.data.seed.SoundShiftCardSeed
 import com.hangulgo.app.ui.components.HangulDrawingCanvas
 import com.hangulgo.app.ui.components.HangulStrokeEvaluator
@@ -105,10 +111,13 @@ private data class PracticeGlyphItem(
 fun StudyMode1Syllable(
     isSpeaking: Boolean,
     soundShiftCards: List<SoundShiftCardSeed>,
+    writingProgress: Map<String, WritingProgressEntity>,
     noRomanizationActive: Boolean,
     onSpeak: (text: String, rate: Float, pitch: Float, voiceIndex: Int) -> Unit,
     onEarnXp: (Int) -> Unit,
-    onRecordMastery: (glyph: String, isCorrect: Boolean) -> Unit
+    onRecordMastery: (glyph: String, isCorrect: Boolean) -> Unit,
+    onRecordWritingStep: (glyph: String) -> Unit,
+    onResetWritingGlyph: (glyph: String) -> Unit
 ) {
     var activeSubTab by remember { mutableStateOf(Mode1SubTab.WRITE) }
 
@@ -128,8 +137,6 @@ fun StudyMode1Syllable(
     var showGuide by remember { mutableStateOf(true) }
     var showStrokeOrder by remember { mutableStateOf(true) }
     var evalResult by remember { mutableStateOf<StrokeEvalResult?>(null) }
-    var repProgressMap by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
-    var rewardedGlyphs by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     // Sound shift state
     var selectedShiftId by remember { mutableStateOf("hwagin") }
@@ -204,7 +211,7 @@ fun StudyMode1Syllable(
     val guidedStrokes = remember(currentPractice.glyph) {
         HangulStrokeGuide.strokesFor(currentPractice.glyph)
     }
-    val currentReps = (repProgressMap[currentPractice.glyph] ?: 0).coerceIn(0, 3)
+    val currentReps = (writingProgress[currentPractice.glyph]?.repCount ?: 0).coerceIn(0, 3)
     val isCurrentMastered = currentReps >= 3
 
     fun applyStageGuides(reps: Int, hasGuidedStrokes: Boolean) {
@@ -239,6 +246,14 @@ fun StudyMode1Syllable(
     // Sync progressive fading guides whenever glyph or repetition step changes
     androidx.compose.runtime.LaunchedEffect(currentPractice.glyph, currentReps) {
         applyStageGuides(currentReps, guidedStrokes.isNotEmpty())
+    }
+
+    // Auto-dismiss evaluation toast so controls never jump
+    androidx.compose.runtime.LaunchedEffect(evalResult) {
+        if (evalResult != null) {
+            kotlinx.coroutines.delay(2200L)
+            evalResult = null
+        }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -312,7 +327,7 @@ fun StudyMode1Syllable(
                     ) {
                         practiceItems.forEachIndexed { idx, item ->
                             val active = idx == safePracticeIdx
-                            val done = item.glyph in rewardedGlyphs
+                            val done = (writingProgress[item.glyph]?.repCount ?: 0) >= 3
                             Box(
                                 modifier = Modifier
                                     .size(38.dp)
@@ -475,7 +490,7 @@ fun StudyMode1Syllable(
                                             .background(Paper100, CircleShape)
                                             .border(1.dp, Slate200, CircleShape)
                                             .clickable {
-                                                repProgressMap = repProgressMap - currentPractice.glyph
+                                                onResetWritingGlyph(currentPractice.glyph)
                                                 resetCanvas()
                                             }
                                             .padding(horizontal = 9.dp, vertical = 3.dp)
@@ -513,19 +528,56 @@ fun StudyMode1Syllable(
                         }
                     }
 
-                    // Touchscreen Drawing Canvas (Level 1 + Level 2)
-                    HangulDrawingCanvas(
-                        glyph = currentPractice.glyph,
-                        strokes = drawnStrokes,
-                        guidedStrokes = guidedStrokes,
-                        showGuide = showGuide,
-                        showStrokeOrder = showStrokeOrder,
-                        onAddStroke = { stroke ->
-                            drawnStrokes = drawnStrokes + listOf(stroke)
-                            evalResult = null
-                        },
-                        onCanvasSizeChanged = { px -> canvasSizePx = px }
-                    )
+                    // Touchscreen Drawing Canvas (Level 1 + Level 2) + Floating Feedback Toast (zero layout shift)
+                    Box(contentAlignment = Alignment.TopCenter) {
+                        HangulDrawingCanvas(
+                            glyph = currentPractice.glyph,
+                            strokes = drawnStrokes,
+                            guidedStrokes = guidedStrokes,
+                            showGuide = showGuide,
+                            showStrokeOrder = showStrokeOrder,
+                            onAddStroke = { stroke ->
+                                drawnStrokes = drawnStrokes + listOf(stroke)
+                                evalResult = null
+                            },
+                            onCanvasSizeChanged = { px -> canvasSizePx = px }
+                        )
+
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = evalResult != null,
+                            enter = fadeIn() + slideInVertically(initialOffsetY = { -it / 2 }),
+                            exit = fadeOut() + slideOutVertically(targetOffsetY = { -it / 2 }),
+                            modifier = Modifier.padding(top = 10.dp, start = 10.dp, end = 10.dp)
+                        ) {
+                            evalResult?.let { result ->
+                                Row(
+                                    modifier = Modifier
+                                        .background(
+                                            if (result.passed) Onyx800 else PopCoral,
+                                            CircleShape
+                                        )
+                                        .padding(horizontal = 13.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    if (result.passed) {
+                                        HangulGoIcon(kind = HangulGoIconKind.CHECK, size = 13.dp, tint = Volt400)
+                                    }
+                                    Text(
+                                        text = when {
+                                            result.passed && isCurrentMastered -> "Hafal 3/3! +15 XP"
+                                            result.passed -> "Bagus ${result.scorePct}% · lanjut ${currentReps + 1}/3"
+                                            else -> "Coba lagi (${result.scorePct}%)"
+                                        },
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (result.passed) Volt400 else Paper50,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                    }
 
                     // Quiet Canvas Controls (FlowRow prevents squeezing on narrow screens)
                     FlowRow(
@@ -563,48 +615,6 @@ fun StudyMode1Syllable(
                                 enabled = true,
                                 onClick = { showStrokeOrder = !showStrokeOrder }
                             )
-                        }
-                    }
-
-                    // Evaluation Feedback Banner
-                    evalResult?.let { result ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(
-                                    if (result.passed) Volt500.copy(alpha = 0.35f) else PopCoral.copy(alpha = 0.12f),
-                                    RoundedCornerShape(14.dp)
-                                )
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = when {
-                                        result.passed && isCurrentMastered -> "Hafal 3/3! (+15 XP)"
-                                        result.passed -> "Bagus! ${result.scorePct}% — lanjut ${currentReps + 1}/3"
-                                        else -> "Coba lagi (${result.scorePct}%)"
-                                    },
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (result.passed) Onyx800 else PopCoral
-                                )
-                                Text(
-                                    text = when {
-                                        result.passed && isCurrentMastered -> "Kamu sudah bisa menulis ${currentPractice.glyph} tanpa panduan."
-                                        result.passed && currentReps == 1 -> "Sekarang coba tulis lagi dengan panduan lebih tipis."
-                                        result.passed && currentReps == 2 -> "Terakhir! Coba tulis di kanvas polos dari ingatan."
-                                        else -> "Ikuti garis panduan atau perbesar goresan di tengah kotak."
-                                    },
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Normal,
-                                    color = Slate500
-                                )
-                            }
-                            if (result.passed) {
-                                HangulGoIcon(kind = HangulGoIconKind.CHECK, size = 16.dp, tint = Onyx800)
-                            }
                         }
                     }
 
@@ -653,13 +663,8 @@ fun StudyMode1Syllable(
                                         onRecordMastery(currentPractice.glyph, res.passed)
                                         if (res.passed) {
                                             onSpeak(currentPractice.speakText, 0.9f, 1.0f, 0)
-                                            val nextReps = (currentReps + 1).coerceAtMost(3)
-                                            repProgressMap = repProgressMap + (currentPractice.glyph to nextReps)
+                                            onRecordWritingStep(currentPractice.glyph)
                                             drawnStrokes = emptyList()
-                                            if (nextReps == 3 && currentPractice.glyph !in rewardedGlyphs) {
-                                                rewardedGlyphs = rewardedGlyphs + currentPractice.glyph
-                                                onEarnXp(15)
-                                            }
                                         }
                                     }
                                 }

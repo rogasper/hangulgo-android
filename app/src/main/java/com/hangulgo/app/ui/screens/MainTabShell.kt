@@ -147,10 +147,15 @@ fun MainTabShell(
                     )
 
                     AppTab.PROGRES -> ProgresScreen(
+                        profile = uiState.profile,
                         metrics = uiState.metrics,
                         averageMasteryPct = uiState.averageMasteryPct,
-                        streakDays = uiState.profile.streakDays,
-                        onSpeak = { text -> viewModel.speak(text) }
+                        masteredWritingCount = uiState.masteredWritingCount,
+                        onSpeak = { text -> viewModel.speak(text) },
+                        onUpdateDisplayName = viewModel::updateDisplayName,
+                        onSetReminder = viewModel::setReminder,
+                        onSendTestNotification = viewModel::sendTestReminderNotification,
+                        onResetAllProgress = viewModel::resetAllProgress
                     )
                 }
             }
@@ -178,6 +183,7 @@ fun MainTabShell(
             StudySessionOverlay(
                 activeMode = uiState.studyModeIndex,
                 payload = uiState.seedPayload,
+                writingProgress = uiState.writingProgress,
                 xp = uiState.profile.xp,
                 isSpeaking = uiState.isSpeaking,
                 noRomanizationActive = uiState.noRomanizationActive,
@@ -187,6 +193,8 @@ fun MainTabShell(
                 onSpeak = viewModel::speak,
                 onEarnXp = viewModel::earnXp,
                 onRecordMastery = viewModel::recordMastery,
+                onRecordWritingStep = viewModel::recordWritingStep,
+                onResetWritingGlyph = viewModel::resetWritingGlyph,
                 onReviewWordWithFsrs = viewModel::reviewWordWithFsrs
             )
         }
